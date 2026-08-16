@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - Neuronix</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gradient: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 60% 60%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+        }
+
+        .floating-shapes .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .floating-shapes .shape:nth-child(1) {
+            width: 400px;
+            height: 400px;
+            top: -100px;
+            right: -100px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1), transparent 70%);
+        }
+
+        .floating-shapes .shape:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            bottom: -100px;
+            left: -100px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1), transparent 70%);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.05); }
+        }
+
+        .header {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .back-home {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .back-home:hover {
+            color: white;
+        }
+
+        /* Container principal */
+        .signup-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section gauche - Formulaire */
+        .signup-form-container {
+            flex: 1;
+            padding: 80px 60px;
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .form-header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        /* Formulaire */
+        .signup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            transition: color 0.3s ease;
+        }
+
+        .input-with-icon input,
+        .input-with-icon select {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-with-icon select {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .input-with-icon input:focus,
+        .input-with-icon select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-with-icon input:focus + i,
+        .input-with-icon select:focus + i {
+            color: var(--primary);
+        }
+
+        .input-with-icon input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Indicateur de force du mot de passe */
+        .password-strength {
+            margin-top: 8px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-meter {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .strength-meter.weak {
+            width: 25%;
+            background: var(--error);
+        }
+
+        .strength-meter.fair {
+            width: 50%;
+            background: #f59e0b;
+        }
+
+        .strength-meter.good {
+            width: 75%;
+            background: #3b82f6;
+        }
+
+        .strength-meter.strong {
+            width: 100%;
+            background: var(--success);
+        }
+
+        .strength-text {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            color: #94a3b8;
+        }
+
+        /* Checkbox des termes */
+        .terms-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .terms-group input[type="checkbox"] {
+            margin-top: 5px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .terms-group label {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .terms-group a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .terms-group a:hover {
+            color: #8b5cf6;
+            text-decoration: underline;
+        }
+
+        /* Bouton d'inscription */
+        .signup-button {
+            background: var(--gradient);
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .signup-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .signup-button:active {
+            transform: translateY(-1px);
+        }
+
+        .signup-button.loading {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        /* Séparateur */
+        .separator {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+            color: #94a3b8;
+        }
+
+        .separator::before,
+        .separator::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .separator span {
+            padding: 0 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Section droite - Avantages */
+        .signup-benefits {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.3));
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signup-benefits::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L50,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+
+        .benefits-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .benefits-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .benefits-list {
+            list-style: none;
+            margin-bottom: 40px;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .benefit-item:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .benefit-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .benefit-text h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .benefit-text p {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Lien de connexion */
+        .login-link {
+            text-align: center;
+            margin-top: 40px;
+            color: #94a3b8;
+        }
+
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: #8b5cf6;
+            text-decoration: underline;
+        }
+
+        /* Messages d'erreur/succès */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #86efac;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .signup-container {
+                flex-direction: column;
+                max-width: 600px;
+            }
+
+            .signup-form-container {
+                padding: 40px;
+            }
+
+            .signup-benefits {
+                padding: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                top: 20px;
+                left: 20px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .signup-container {
+                margin-top: 80px;
+            }
+
+            .form-header h1 {
+                font-size: 2rem;
+            }
+
+            .benefits-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .signup-form-container,
+            .signup-benefits {
+                padding: 30px 20px;
+            }
+
+            .benefit-item {
+                padding: 12px;
+            }
+        }
+
+        /* Animation des champs */
+        .form-group {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+        .form-group:nth-child(5) { animation-delay: 0.5s; }
+        .form-group:nth-child(6) { animation-delay: 0.6s; }
+
+        /* Animation des bénéfices */
+        .benefit-item {
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideInRight 0.5s ease-out forwards;
+        }
+
+        .benefit-item:nth-child(1) { animation-delay: 0.1s; }
+        .benefit-item:nth-child(2) { animation-delay: 0.3s; }
+        .benefit-item:nth-child(3) { animation-delay: 0.5s; }
+        .benefit-item:nth-child(4) { animation-delay: 0.7s; }
+
+        @keyframes slideInRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background animé -->
+    <div class="background-animation">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <!-- Header avec logo et retour -->
+    <div class="header">
+        <a href="index.html" class="logo">
+            <i class="fas fa-brain logo-icon"></i>
+            <span>NEURONIX</span>
+        </a>
+        <a href="index.html" class="back-home">
+            <i class="fas fa-arrow-left"></i> Retour à l'accueil
+        </a>
+    </div>
+
+    <!-- Container principal -->
+    <div class="signup-container" style="margin-top: 2cm;">
+        <!-- Section gauche - Formulaire -->
+        <div class="signup-form-container">
+            <div class="form-header">
+                <h1>Créer un compte</h1>
+                <p>Rejoignez la révolution IA dès aujourd'hui</p>
+            </div>
+
+            <!-- Message d'erreur (caché par défaut) -->
+            <div class="alert error" id="errorMessage" style="display: none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">Veuillez corriger les erreurs ci-dessous</span>
+            </div>
+
+            <!-- Message de succès (caché par défaut) -->
+            <div class="alert success" id="successMessage" style="display: none;">
+                <i class="fas fa-check-circle"></i>
+                <span>Inscription réussie ! Redirection en cours...</span>
+            </div>
+
+            <!-- Formulaire -->
+            <form class="signup-form" id="signupForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">Prénom</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="firstName" placeholder="Votre prénom" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName">Nom</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="lastName" placeholder="Votre nom" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Adresse email</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" placeholder="votre@email.com" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" placeholder="Créez un mot de passe" required>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-meter" id="strengthMeter"></div>
+                        </div>
+                        <div class="strength-text" id="strengthText">Force du mot de passe</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmer le mot de passe</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="confirmPassword" placeholder="Confirmez le mot de passe" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="usageType">Comment comptez-vous utiliser Neuronix ?</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-briefcase"></i>
+                        <select id="usageType">
+                            <option value="">Sélectionnez une option</option>
+                            <option value="professional">Usage professionnel</option>
+                            <option value="personal">Usage personnel</option>
+                            <option value="both">Les deux</option>
+                            <option value="student">Étudiant</option>
+                            <option value="entrepreneur">Entrepreneur</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="terms-group">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">
+                        J'accepte les <a href="terms.html">Conditions d'utilisation</a> et la 
+                        <a href="privacy.html">Politique de confidentialité</a> de Neuronix.
+                        Je consens à recevoir des communications concernant mon compte.
+                    </label>
+                </div>
+
+                <button type="submit" class="signup-button" id="signupButton">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Créer mon compte gratuitement</span>
+                </button>
+            </form>
+
+            <!-- Séparateur -->
+            <div class="separator">
+                <span>Ou inscrivez-vous avec</span>
+            </div>
+
+            <!-- Lien de connexion -->
+            <div class="login-link">
+                <span>Vous avez déjà un compte ?</span>
+                <a href="login.html">Se connecter</a>
+            </div>
+        </div>
+
+        <!-- Section droite - Avantages -->
+        <div class="signup-benefits">
+            <div class="benefits-content">
+                <h2 class="benefits-title">Pourquoi rejoindre Neuronix ?</h2>
+                
+                <ul class="benefits-list">
+                    <li class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="benefit-text">
+                            <h4>7+ Agents IA Spécialisés</h4>
+                            <p>Accédez à des assistants experts en RH, développement, marketing, finance, coaching et plus encore.</p>
+                        </div>
+                    </li>
+                    
+                    <li class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="benefit-text">
+                            <h4>Productivité ×10</h4>
+                            <p>Automatisez vos tâches répétitives et concentrez-vous sur ce qui compte vraiment.</p>
+                        </div>
+                    </li>
+                    
+                    <li class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="benefit-text">
+                            <h4>Apprentissage Continu</h4>
+                            <p>Nos agents s'adaptent à vos besoins et s'améliorent constamment grâce au machine learning.</p>
+                        </div>
+                    </li>
+                    
+                    <li class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="benefit-text">
+                            <h4>Sécurité Maximale</h4>
+                            <p>Vos données sont chiffrées et protégées selon les standards les plus élevés du secteur.</p>
+                        </div>
+                    </li>
+                </ul>
+                
+                <div class="stats" style="display: flex; justify-content: space-around; margin-top: 30px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #6366f1;">10K+</div>
+                        <div style="color: #cbd5e1; font-size: 0.9rem;">Utilisateurs</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #8b5cf6;">99.9%</div>
+                        <div style="color: #cbd5e1; font-size: 0.9rem;">Satisfaction</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #ec4899;">24/7</div>
+                        <div style="color: #cbd5e1; font-size: 0.9rem;">Disponibilité</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gestion du formulaire d'inscription
+        const signupForm = document.getElementById('signupForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const errorText = document.getElementById('errorText');
+        const signupButton = document.getElementById('signupButton');
+        const strengthMeter = document.getElementById('strengthMeter');
+        const strengthText = document.getElementById('strengthText');
+
+        // Validation du mot de passe en temps réel
+        document.getElementById('password').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strength = calculatePasswordStrength(password);
+            
+            strengthMeter.className = 'strength-meter ' + strength.class;
+            strengthText.textContent = strength.text;
+        });
+
+        // Calcul de la force du mot de passe
+        function calculatePasswordStrength(password) {
+            let score = 0;
+            
+            // Longueur minimale
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            
+            // Contient des minuscules
+            if (/[a-z]/.test(password)) score++;
+            
+            // Contient des majuscules
+            if (/[A-Z]/.test(password)) score++;
+            
+            // Contient des chiffres
+            if (/[0-9]/.test(password)) score++;
+            
+            // Contient des caractères spéciaux
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+            
+            // Déterminer la force
+            if (score <= 2) return { class: 'weak', text: 'Faible' };
+            if (score <= 3) return { class: 'fair', text: 'Moyen' };
+            if (score <= 4) return { class: 'good', text: 'Bon' };
+            return { class: 'strong', text: 'Fort' };
+        }
+
+        // Validation des champs
+        function validateForm() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const usageType = document.getElementById('usageType').value;
+            const terms = document.getElementById('terms').checked;
+            
+            // Réinitialiser les erreurs
+            clearErrors();
+            
+            let isValid = true;
+            let errorMessages = [];
+            
+            // Validation du prénom
+            if (!firstName) {
+                markError('firstName', 'Le prénom est requis');
+                isValid = false;
+            }
+            
+            // Validation du nom
+            if (!lastName) {
+                markError('lastName', 'Le nom est requis');
+                isValid = false;
+            }
+            
+            // Validation de l'email
+            if (!email) {
+                markError('email', 'L\'email est requis');
+                isValid = false;
+            } else if (!isValidEmail(email)) {
+                markError('email', 'Veuillez entrer un email valide');
+                isValid = false;
+            }
+            
+            // Validation du mot de passe
+            if (!password) {
+                markError('password', 'Le mot de passe est requis');
+                isValid = false;
+            } else if (password.length < 8) {
+                markError('password', 'Le mot de passe doit contenir au moins 8 caractères');
+                isValid = false;
+            }
+            
+            // Validation de la confirmation du mot de passe
+            if (!confirmPassword) {
+                markError('confirmPassword', 'Veuillez confirmer votre mot de passe');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                markError('confirmPassword', 'Les mots de passe ne correspondent pas');
+                isValid = false;
+            }
+            
+            // Validation du type d'usage
+            if (!usageType) {
+                markError('usageType', 'Veuillez sélectionner un type d\'usage');
+                isValid = false;
+            }
+            
+            // Validation des conditions
+            if (!terms) {
+                errorMessages.push('Veuillez accepter les conditions d\'utilisation');
+                isValid = false;
+            }
+            
+            // Afficher les messages d'erreur globaux
+            if (errorMessages.length > 0) {
+                errorText.textContent = errorMessages.join('. ');
+                errorMessage.style.display = 'flex';
+            }
+            
+            return isValid;
+        }
+
+        // Marquer un champ en erreur
+        function markError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const group = field.closest('.form-group');
+            
+            // Ajouter une classe d'erreur
+            group.classList.add('error');
+            
+            // Créer un message d'erreur
+            let errorElement = group.querySelector('.error-message');
+            if (!errorElement) {
+                errorElement = document.createElement('div');
+                errorElement.className = 'error-message';
+                errorElement.style.color = 'var(--error)';
+                errorElement.style.fontSize = '0.85rem';
+                errorElement.style.marginTop = '5px';
+                group.appendChild(errorElement);
+            }
+            
+            errorElement.textContent = message;
+            
+            // Ajouter à la liste des messages d'erreur globaux
+            errorText.textContent = message;
+            errorMessage.style.display = 'flex';
+        }
+
+        // Effacer toutes les erreurs
+        function clearErrors() {
+            // Supprimer les classes d'erreur
+            document.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('error');
+            });
+            
+            // Supprimer les messages d'erreur
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.remove();
+            });
+            
+            // Cacher le message d'erreur global
+            errorMessage.style.display = 'none';
+        }
+
+        // Validation d'email
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Soumission du formulaire
+        signupForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            // Récupérer les données du formulaire
+            const formData = {
+                firstName: document.getElementById('firstName').value.trim(),
+                lastName: document.getElementById('lastName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                usageType: document.getElementById('usageType').value,
+                terms: document.getElementById('terms').checked
+            };
+            
+            // Simulation de chargement
+            signupButton.classList.add('loading');
+            signupButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Création du compte...</span>';
+            
+            // Simulation d'une requête API (à remplacer par votre backend)
+            setTimeout(() => {
+                // Ici, vous intégrerez votre vraie logique d'inscription
+                
+                // Simulation de succès
+                successMessage.style.display = 'flex';
+                errorMessage.style.display = 'none';
+                signupButton.innerHTML = '<i class="fas fa-check"></i><span>Compte créé avec succès !</span>';
+                signupButton.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                
+                // Animation de confettis
+                createConfetti();
+                
+                // Redirection vers la page de connexion après un délai
+                setTimeout(() => {
+                    window.location.href = 'login.html'; // Ou 'login.html' selon votre flux
+                }, 2000);
+                
+            }, 2000);
+        });
+
+        // Animation de confettis
+        function createConfetti() {
+            const confettiCount = 100;
+            const container = document.querySelector('.signup-form-container');
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.cssText = `
+                    position: absolute;
+                    width: 10px;
+                    height: 10px;
+                    background: ${['#6366f1', '#8b5cf6', '#ec4899', '#10b981', '#3b82f6'][Math.floor(Math.random() * 5)]};
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                    top: -20px;
+                    left: ${Math.random() * 100}%;
+                    animation: fall ${1 + Math.random() * 2}s linear forwards;
+                    z-index: 1000;
+                `;
+                
+                document.body.appendChild(confetti);
+                
+                // Supprimer après l'animation
+                setTimeout(() => confetti.remove(), 3000);
+            }
+            
+            // Ajouter l'animation CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    to {
+                        transform: translateY(100vh) rotate(${360 * Math.random()}deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Effet de focus amélioré
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+                clearErrors();
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Animation au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            // Délai pour les animations
+            setTimeout(() => {
+                document.querySelectorAll('.form-group, .benefit-item').forEach(el => {
+                    el.style.animationPlayState = 'running';
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

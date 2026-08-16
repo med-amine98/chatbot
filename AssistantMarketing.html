@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Marketing IA - Scraping Direct</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2C3E50, #4A6491);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1400px;
+            height: 95vh;
+            display: flex;
+            gap: 20px;
+        }
+
+        .chatbot-container {
+            flex: 2;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .dashboard-container {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .marketing-header {
+            background: linear-gradient(135deg, #3498DB, #2980B9);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .marketing-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shine 3s infinite linear;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #E74C3C, #C0392B);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .marketing-header h1, .dashboard-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .marketing-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #F39C12, #D35400);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #2ECC71;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Quick Actions Marketing */
+        .quick-actions {
+            display: flex;
+            padding: 15px;
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            overflow-x: auto;
+            gap: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .quick-action {
+            padding: 10px 18px;
+            background: white;
+            border: 2px solid #3498DB;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2C3E50;
+            font-weight: 600;
+        }
+
+        .quick-action:hover {
+            background: #3498DB;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Source Selector */
+        .source-selector {
+            padding: 12px 20px;
+            background: #f1f8ff;
+            border-bottom: 1px solid #d0e3ff;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .source-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: white;
+            border-radius: 20px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .source-label:hover {
+            border-color: #3498DB;
+            background: #e3f2fd;
+        }
+
+        .source-label input:checked + .source-text {
+            color: #3498DB;
+            font-weight: 600;
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .message {
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.5;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            word-wrap: break-word;
+        }
+
+        .bot .message-content {
+            background: white;
+            border: 2px solid #e3f2fd;
+            color: #2C3E50;
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, #3498DB, #2980B9);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .bot .message-icon {
+            background: linear-gradient(135deg, #3498DB, #2980B9);
+            color: white;
+        }
+
+        .user .message-icon {
+            background: #2C3E50;
+            color: white;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #95a5a6;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #3498DB;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        /* Input Area */
+        .chat-input-container {
+            padding: 20px;
+            border-top: 2px solid #e9ecef;
+            background: white;
+            display: flex;
+            gap: 15px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        #user-input:focus {
+            border-color: #3498DB;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        #send-button {
+            background: linear-gradient(135deg, #3498DB, #2980B9);
+            border: none;
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+
+        #send-button:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Dashboard */
+        .dashboard-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #3498DB;
+            transition: transform 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2C3E50;
+            margin: 10px 0;
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-title {
+            color: #2C3E50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Marketing Components */
+        .strategy-card {
+            background: white;
+            border-left: 5px solid #27AE60;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .swot-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .swot-item {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .strength { background: #d5f4e6; border-left: 4px solid #27AE60; }
+        .weakness { background: #ffeaa7; border-left: 4px solid #F39C12; }
+        .opportunity { background: #d6eaf8; border-left: 4px solid #3498DB; }
+        .threat { background: #fadbd8; border-left: 4px solid #E74C3C; }
+
+        .content-idea {
+            background: #e8f4fd;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 4px solid #3498DB;
+        }
+
+        .roi-calculator {
+            background: #fef9e7;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px dashed #F39C12;
+        }
+
+        /* Persona Card */
+        .persona-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e0e0e0;
+        }
+
+        .persona-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .persona-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498DB, #2980B9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* Scraping Results */
+        .scraping-results {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .scraping-source {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .scraping-item {
+            margin: 8px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #3498DB;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                max-height: 95vh;
+            }
+            
+            .chatbot-container, .dashboard-container {
+                height: 50vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 90%;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .swot-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                padding: 10px;
+                flex-wrap: wrap;
+            }
+            
+            .quick-action {
+                flex: 1;
+                min-width: 45%;
+                justify-content: center;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3498DB;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2980B9;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #27AE60, #229954);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498DB;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text"></span>
+    </div>
+
+    <div class="main-container">
+        <!-- Assistant Marketing IA -->
+        <div class="chatbot-container">
+            <div class="marketing-header">
+                <div>
+                    <h1><i class="fas fa-chart-line"></i> Assistant Marketing IA 
+                        <span class="marketing-badge">SCRAPING DIRECT</span>
+                    </h1>
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        <span id="api-status">En ligne • Scraping Web Actif</span>
+                    </div>
+                </div>
+                    <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i> Retour aux agents
+                </button>
+
+                <div>
+                    <i class="fas fa-bolt" style="font-size: 2rem;"></i>
+                </div>
+            </div>
+
+            <!-- Quick Actions Marketing -->
+            <div class="quick-actions">
+                <div class="quick-action" data-question="Analyse de marché">
+                    <i class="fas fa-chart-bar"></i> 📊 Analyse Marché
+                </div>
+                <div class="quick-action" data-question="Stratégie réseaux sociaux">
+                    <i class="fas fa-hashtag"></i> 📱 Social Media
+                </div>
+                <div class="quick-action" data-question="Recherche web marketing">
+                    <i class="fas fa-search"></i> 🌐 Recherche Web
+                </div>
+                <div class="quick-action" data-question="Personas clients">
+                    <i class="fas fa-users"></i> 🎯 Personas
+                </div>
+                <div class="quick-action" data-question="Génération contenu">
+                    <i class="fas fa-edit"></i> ✍️ Contenu
+                </div>
+                <div class="quick-action" data-question="ROI calcul">
+                    <i class="fas fa-calculator"></i> 💰 ROI
+                </div>
+                <div class="quick-action" data-question="Analyse concurrentielle">
+                    <i class="fas fa-search"></i> 🔍 Concurrence
+                </div>
+                <div class="quick-action" data-question="Actualités marketing">
+                    <i class="fas fa-newspaper"></i> 📰 Actualités
+                </div>
+            </div>
+
+            <!-- Source Selector -->
+            <div class="source-selector">
+                <small style="color: #2C3E50; font-weight: 600;">Sources scraping :</small>
+                <label class="source-label">
+                    <input type="checkbox" id="wiki-source" checked>
+                    <span class="source-text"><i class="fab fa-wikipedia-w"></i> Wikipedia</span>
+                </label>
+                <label class="source-label">
+                    <input type="checkbox" id="news-source" checked>
+                    <span class="source-text"><i class="fas fa-newspaper"></i> Actualités</span>
+                </label>
+                <label class="source-label">
+                    <input type="checkbox" id="ddg-source" checked>
+                    <span class="source-text"><i class="fas fa-search"></i> DuckDuckGo</span>
+                </label>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="message-content">
+                        <strong>🤖 Assistant Marketing IA Pro</strong>
+                        <div class="marketing-badge" style="margin: 10px 0 5px 0;">SCRAPING DIRECT</div>
+                        <br>
+                        <strong>🎯 Fonctionnalités :</strong><br>
+                        • Analyse marketing & stratégie<br>
+                        • <strong>Scraping web en temps réel</strong><br>
+                        • Sources: Wikipedia, Actualités, DuckDuckGo<br>
+                        • Personas clients & ciblage<br>
+                        • Calculs ROI & KPI<br>
+                        • Plans marketing structurés<br>
+                        <br>
+                        <strong>🔗 Aucun serveur requis</strong> • Tout fonctionne directement dans votre navigateur<br>
+                        <br>
+                        <em>Utilisez "Recherche web marketing" ou cliquez sur 🌐 pour commencer !</em>
+                    </div>
+                    <div class="message-time" id="initial-time"></div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <span style="color: #3498DB; font-size: 0.9rem;" id="typing-text">Analyse en cours...</span>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-container">
+                <input type="text" id="user-input" 
+                       placeholder="Posez votre question marketing ou 'recherche [sujet]' pour du scraping..." 
+                       autocomplete="off">
+                <button id="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Marketing -->
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <div>
+                    <h1><i class="fas fa-dashboard"></i> Dashboard Marketing</h1>
+                    <div style="font-size: 0.9rem; margin-top: 5px;">
+                        Statistiques & Historique
+                    </div>
+                </div>
+                <div>
+                    <i class="fas fa-chart-pie" style="font-size: 2rem;"></i>
+                </div>
+            </div>
+            
+            <div class="dashboard-content">
+                <!-- Statut Scraping -->
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-bolt"></i> Statut Scraping
+                    </div>
+                    <div id="api-stats">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <div style="text-align: center; padding: 15px; background: #e8f4fd; border-radius: 10px;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: #3498DB;" id="status-code">✓</div>
+                                <div style="font-size: 0.8rem; color: #666;">Mode Direct</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #e8f4fd; border-radius: 10px;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: #3498DB;" id="response-time">0ms</div>
+                                <div style="font-size: 0.8rem; color: #666;">Latence</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; padding: 10px; background: #d5f4e6; border-radius: 8px;">
+                            <small><i class="fas fa-check-circle"></i> Scraping web activé • Aucune installation requise</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sources Actives -->
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-database"></i> Sources Actives
+                    </div>
+                    <div id="active-sources">
+                        <div class="scraping-item">
+                            <i class="fab fa-wikipedia-w" style="color: #3498DB;"></i>
+                            <strong>Wikipedia</strong>
+                            <div style="float: right;">
+                                <span class="status-dot" style="background: #2ECC71; margin: 0;"></span>
+                                <small>Actif</small>
+                            </div>
+                        </div>
+                        <div class="scraping-item">
+                            <i class="fas fa-newspaper" style="color: #E74C3C;"></i>
+                            <strong>Actualités</strong>
+                            <div style="float: right;">
+                                <span class="status-dot" style="background: #2ECC71; margin: 0;"></span>
+                                <small>Actif</small>
+                            </div>
+                        </div>
+                        <div class="scraping-item">
+                            <i class="fas fa-search" style="color: #F39C12;"></i>
+                            <strong>DuckDuckGo</strong>
+                            <div style="float: right;">
+                                <span class="status-dot" style="background: #2ECC71; margin: 0;"></span>
+                                <small>Actif</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dernières Recherches -->
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-history"></i> Historique Scraping
+                    </div>
+                    <div id="scraping-history">
+                        <div style="text-align: center; padding: 20px; color: #95a5a6;">
+                            <i class="fas fa-search" style="font-size: 2rem;"></i><br>
+                            <small>Aucune recherche effectuée</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-chart-bar"></i> Statistiques
+                    </div>
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                            <div>
+                                <div style="font-size: 2rem; font-weight: bold; color: #3498DB;" id="search-count">0</div>
+                                <div style="font-size: 0.8rem; color: #666;">Recherches</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 2rem; font-weight: bold; color: #27AE60;" id="success-rate">100%</div>
+                                <div style="font-size: 0.8rem; color: #666;">Succès</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FONCTIONS DE SCRAPING DIRECT ====================
+        
+        // 1. WIKIPÉDIA DIRECT (API publique)
+        async function searchWikipediaDirect(query) {
+            try {
+                const url = `https://fr.wikipedia.org/w/api.php?action=query&format=json&list=search&srsearch=${encodeURIComponent(query)}&srlimit=5&srprop=snippet&origin=*`;
+                
+                console.log(`Recherche Wikipedia: ${query}`);
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.query && data.query.search && data.query.search.length > 0) {
+                    // Prendre les 3 premiers résultats
+                    const results = data.query.search.slice(0, 3);
+                    const formattedResults = [];
+                    
+                    for (const result of results) {
+                        // Récupérer l'extrait
+                        const pageUrl = `https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=true&explaintext=true&pageids=${result.pageid}&format=json&origin=*`;
+                        const pageResponse = await fetch(pageUrl);
+                        const pageData = await pageResponse.json();
+                        
+                        const pageContent = pageData.query.pages[result.pageid];
+                        
+                        if (pageContent && pageContent.extract) {
+                            formattedResults.push({
+                                title: result.title,
+                                extract: pageContent.extract.substring(0, 300) + '...',
+                                snippet: result.snippet,
+                                url: `https://fr.wikipedia.org/wiki/${encodeURIComponent(result.title.replace(/ /g, '_'))}`,
+                                source: 'Wikipedia',
+                                icon: 'fab fa-wikipedia-w',
+                                timestamp: new Date().toISOString()
+                            });
+                        }
+                    }
+                    
+                    return formattedResults;
+                }
+                return [];
+            } catch (error) {
+                console.error('Erreur Wikipedia:', error);
+                return [];
+            }
+        }
+        
+        // 2. DUCKDUCKGO INSTANT ANSWERS
+        async function searchDuckDuckGo(query) {
+            try {
+                const url = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+                
+                console.log(`Recherche DuckDuckGo: ${query}`);
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.AbstractText) {
+                    return {
+                        title: data.Heading || query,
+                        extract: data.AbstractText.substring(0, 400) + '...',
+                        url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
+                        source: 'DuckDuckGo',
+                        icon: 'fas fa-search',
+                        timestamp: new Date().toISOString()
+                    };
+                }
+                return null;
+            } catch (error) {
+                console.error('Erreur DuckDuckGo:', error);
+                return null;
+            }
+        }
+        
+        // 3. GOOGLE NEWS RSS (Marketing spécifique)
+        async function searchMarketingNews(query) {
+            try {
+                const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query + ' marketing')}&hl=fr&gl=FR&ceid=FR:fr`;
+                
+                console.log(`Recherche Actualités: ${query}`);
+                const response = await fetch(rssUrl);
+                const text = await response.text();
+                
+                // Parser le XML simple
+                const items = [];
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(text, 'text/xml');
+                const itemNodes = xmlDoc.getElementsByTagName('item');
+                
+                for (let i = 0; i < Math.min(5, itemNodes.length); i++) {
+                    const item = itemNodes[i];
+                    const title = item.getElementsByTagName('title')[0]?.textContent || '';
+                    const description = item.getElementsByTagName('description')[0]?.textContent || '';
+                    const link = item.getElementsByTagName('link')[0]?.textContent || '';
+                    const pubDate = item.getElementsByTagName('pubDate')[0]?.textContent || '';
+                    
+                    // Filtrer pour garder uniquement le marketing
+                    if (title.toLowerCase().includes('marketing') || 
+                        title.toLowerCase().includes('publicité') || 
+                        title.toLowerCase().includes('commerce') ||
+                        description.toLowerCase().includes('marketing')) {
+                        
+                        items.push({
+                            title: title.replace(/<[^>]*>/g, ''),
+                            description: description.replace(/<[^>]*>/g, '').substring(0, 200),
+                            link: link,
+                            pubDate: pubDate,
+                            source: 'Actualités Marketing',
+                            icon: 'fas fa-newspaper',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                }
+                
+                return items;
+            } catch (error) {
+                console.error('Erreur Google News:', error);
+                return [];
+            }
+        }
+        
+        // 4. RECHERCHE WEB COMPLÈTE MARKETING
+        async function searchWebMarketing(query) {
+            showTypingIndicator("Recherche marketing en cours...");
+            updateStats('requests', 1);
+            
+            try {
+                // Vérifier quelles sources sont sélectionnées
+                const sources = [];
+                const promises = [];
+                
+                if (document.getElementById('wiki-source').checked) {
+                    sources.push('wikipedia');
+                    promises.push(searchWikipediaDirect(query));
+                }
+                
+                if (document.getElementById('news-source').checked) {
+                    sources.push('news');
+                    promises.push(searchMarketingNews(query));
+                }
+                
+                if (document.getElementById('ddg-source').checked) {
+                    sources.push('duckduckgo');
+                    promises.push(searchDuckDuckGo(query));
+                }
+                
+                // Exécuter les recherches en parallèle
+                const results = await Promise.allSettled(promises);
+                
+                hideTypingIndicator();
+                updateStats('success', 1);
+                
+                // Formater les résultats
+                const formattedResults = {
+                    wikipedia: [],
+                    news: [],
+                    duckduckgo: null,
+                    query: query,
+                    timestamp: new Date().toISOString(),
+                    sourcesUsed: sources
+                };
+                
+                // Organiser les résultats
+                results.forEach((result, index) => {
+                    if (result.status === 'fulfilled' && result.value) {
+                        if (sources[index] === 'wikipedia') {
+                            formattedResults.wikipedia = result.value;
+                        } else if (sources[index] === 'news') {
+                            formattedResults.news = result.value;
+                        } else if (sources[index] === 'duckduckgo') {
+                            formattedResults.duckduckgo = result.value;
+                        }
+                    }
+                });
+                
+                // Mettre à jour l'historique
+                updateScrapingHistory(query, formattedResults);
+                
+                return formatScrapingResults(formattedResults);
+                
+            } catch (error) {
+                hideTypingIndicator();
+                updateStats('errors', 1);
+                console.error('Erreur recherche web:', error);
+                
+                return `<div class="scraping-results">
+                    <div style="color: #E74C3C; text-align: center; padding: 20px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem;"></i><br>
+                        Erreur lors de la recherche. Veuillez réessayer.
+                    </div>
+                </div>`;
+            }
+        }
+        
+        function formatScrapingResults(data) {
+            let html = `<div class="scraping-results">`;
+            html += `<h4 style="color: #2C3E50; margin-bottom: 10px;">🌐 Recherche Marketing : "${data.query}"</h4>`;
+            
+            // Wikipedia results
+            if (data.wikipedia && data.wikipedia.length > 0) {
+                html += `<div class="scraping-source">
+                    <strong><i class="fab fa-wikipedia-w" style="color: #666;"></i> Wikipedia</strong>`;
+                data.wikipedia.forEach((item, index) => {
+                    if (index < 3) {
+                        html += `<div class="scraping-item">
+                            <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                                <strong style="flex-grow: 1;">${item.title}</strong>
+                                <span style="background: #e8f4fd; color: #3498DB; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">Encyclopédie</span>
+                            </div>
+                            <p style="margin: 8px 0; color: #555; line-height: 1.5; font-size: 0.9em;">${item.extract}</p>
+                            <a href="${item.url}" target="_blank" style="color: #3498DB; font-size: 0.85em; text-decoration: none;">
+                                <i class="fas fa-external-link-alt"></i> Lire l'article complet
+                            </a>
+                        </div>`;
+                    }
+                });
+                html += `</div>`;
+            }
+            
+            // News results
+            if (data.news && data.news.length > 0) {
+                html += `<div class="scraping-source">
+                    <strong><i class="fas fa-newspaper" style="color: #E74C3C;"></i> Actualités Marketing</strong>`;
+                data.news.slice(0, 3).forEach((news, index) => {
+                    const date = news.pubDate ? new Date(news.pubDate).toLocaleDateString('fr-FR') : 'Date récente';
+                    
+                    html += `<div class="scraping-item">
+                        <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                            <strong style="flex-grow: 1;">${news.title}</strong>
+                            <span style="background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">Actualité</span>
+                        </div>
+                        <p style="margin: 8px 0; color: #555; font-size: 0.9em; line-height: 1.4;">${news.description}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                            <small style="color: #888;"><i class="far fa-calendar"></i> ${date}</small>
+                            <a href="${news.link}" target="_blank" style="color: #3498DB; text-decoration: none; font-size: 0.85em;">
+                                <i class="fas fa-external-link-alt"></i> Lire l'article
+                            </a>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+            
+            // DuckDuckGo result
+            if (data.duckduckgo) {
+                html += `<div class="scraping-source">
+                    <strong><i class="fas fa-search" style="color: #F39C12;"></i> Informations Générales</strong>
+                    <div class="scraping-item">
+                        <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                            <strong style="flex-grow: 1;">${data.duckduckgo.title}</strong>
+                            <span style="background: #e3f2fd; color: #0052cc; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">DuckDuckGo</span>
+                        </div>
+                        <p style="margin: 8px 0; color: #555; line-height: 1.5; font-size: 0.9em;">${data.duckduckgo.extract}</p>
+                        <a href="${data.duckduckgo.url}" target="_blank" style="color: #3498DB; font-size: 0.85em; text-decoration: none;">
+                            <i class="fas fa-external-link-alt"></i> Voir plus d'informations
+                        </a>
+                    </div>
+                </div>`;
+            }
+            
+            if (!data.wikipedia?.length && !data.news?.length && !data.duckduckgo) {
+                html += `<div style="text-align: center; padding: 20px; color: #95a5a6;">
+                    <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 10px;"></i><br>
+                    Aucun résultat trouvé pour "${data.query}"
+                </div>`;
+            }
+            
+            html += `<div style="margin-top: 15px; padding: 10px; background: #e8f4fd; border-radius: 6px;">
+                <small><i class="fas fa-info-circle"></i> Données récupérées le ${new Date(data.timestamp).toLocaleString()} • Sources: ${data.sourcesUsed.join(', ')}</small>
+            </div></div>`;
+            
+            return html;
+        }
+
+        // ==================== INITIALISATION ====================
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const typingText = document.getElementById('typing-text');
+        const quickActions = document.querySelectorAll('.quick-action');
+        const notification = document.getElementById('notification');
+        const apiStatus = document.getElementById('api-status');
+        const scrapingHistoryDiv = document.getElementById('scraping-history');
+        const searchCount = document.getElementById('search-count');
+        const successRate = document.getElementById('success-rate');
+        
+        let conversationContext = {
+            clientName: '',
+            company: '',
+            industry: '',
+            budget: null,
+            lastSearch: null
+        };
+        
+        let scrapingHistory = [];
+        let searchStats = {
+            requests: 0,
+            success: 0,
+            errors: 0
+        };
+        
+        // ==================== FONCTIONS UTILITAIRES ====================
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        function showNotification(text, type = 'success') {
+            const notificationText = document.getElementById('notification-text');
+            notificationText.textContent = text;
+            
+            if (type === 'error') {
+                notification.style.background = 'linear-gradient(135deg, #E74C3C, #C0392B)';
+            } else if (type === 'warning') {
+                notification.style.background = 'linear-gradient(135deg, #F39C12, #D35400)';
+            } else {
+                notification.style.background = 'linear-gradient(135deg, #27AE60, #229954)';
+            }
+            
+            notification.style.display = 'flex';
+            setTimeout(() => notification.style.display = 'none', 3000);
+        }
+        
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'message-icon';
+            iconDiv.innerHTML = isUser ? '<i class="fas fa-user-tie"></i>' : '<i class="fas fa-chart-line"></i>';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (typeof content === 'string' && content.includes('<')) {
+                contentDiv.innerHTML = content;
+            } else {
+                contentDiv.textContent = content;
+            }
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = getCurrentTime();
+            
+            messageDiv.appendChild(iconDiv);
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(timeDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+        
+        function showTypingIndicator(text = "Analyse en cours...") {
+            typingText.textContent = text;
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+        
+        function updateStats(type, value = 1) {
+            if (type === 'requests') searchStats.requests += value;
+            if (type === 'success') searchStats.success += value;
+            if (type === 'errors') searchStats.errors += value;
+            
+            searchCount.textContent = searchStats.requests;
+            const rate = searchStats.requests > 0 ? Math.round((searchStats.success / searchStats.requests) * 100) : 100;
+            successRate.textContent = rate + '%';
+            successRate.style.color = rate >= 80 ? '#27AE60' : rate >= 50 ? '#F39C12' : '#E74C3C';
+        }
+        
+        function updateScrapingHistory(query, results) {
+            scrapingHistory.unshift({
+                query: query,
+                timestamp: new Date().toISOString(),
+                sources: results ? Object.keys(results).filter(k => results[k] && 
+                    (Array.isArray(results[k]) ? results[k].length > 0 : results[k] !== null)) : []
+            });
+            
+            if (scrapingHistory.length > 5) {
+                scrapingHistory = scrapingHistory.slice(0, 5);
+            }
+            
+            let historyHtml = '';
+            scrapingHistory.forEach(item => {
+                historyHtml += `
+                    <div class="scraping-item">
+                        <div style="display: flex; align-items: center;">
+                            <div style="flex-grow: 1;">
+                                <strong>${item.query.substring(0, 40)}${item.query.length > 40 ? '...' : ''}</strong><br>
+                                <small style="color: #666;">${new Date(item.timestamp).toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}</small>
+                            </div>
+                            <div style="text-align: right;">
+                                <small style="background: #e8f4fd; padding: 2px 8px; border-radius: 12px; color: #3498DB; font-size: 0.8em;">
+                                    ${item.sources.length} source(s)
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            scrapingHistoryDiv.innerHTML = historyHtml;
+        }
+        
+        // ==================== FONCTIONS MARKETING ====================
+        async function generateMarketingAnalysis(query) {
+            const industries = ['e-commerce', 'SaaS', 'retail', 'B2B', 'services'];
+            const industry = industries[Math.floor(Math.random() * industries.length)];
+            
+            const trends = [
+                'Marketing automation et intelligence artificielle',
+                'Personnalisation à grande échelle',
+                'Contenu vidéo et format court (Reels, Shorts)',
+                'Marketing durable et responsabilité sociale',
+                'Expérience client omnicanale'
+            ];
+            
+            const selectedTrends = trends.sort(() => 0.5 - Math.random()).slice(0, 3);
+            
+            return `
+                <div class="strategy-card">
+                    <h3 style="color: #2C3E50; margin-bottom: 15px;">📊 Analyse de Marché : ${industry}</h3>
+                    
+                    <div class="swot-grid">
+                        <div class="swot-item strength">
+                            <strong>Forces :</strong><br>
+                            • Croissance digitale accélérée<br>
+                            • Nouvelles technologies accessibles<br>
+                            • Data analytics avancés<br>
+                            • Consommateurs connectés
+                        </div>
+                        <div class="swot-item weakness">
+                            <strong>Faiblesses :</strong><br>
+                            • Saturation du marché digital<br>
+                            • Coût d'acquisition élevé<br>
+                            • Changements algorithmiques fréquents<br>
+                            • Régulations renforcées
+                        </div>
+                        <div class="swot-item opportunity">
+                            <strong>Opportunités :</strong><br>
+                            • IA générative pour le contenu<br>
+                            • Personalisation grâce au Big Data<br>
+                            • Nouvelles plateformes émergentes<br>
+                            • Marketing expérientiel
+                        </div>
+                        <div class="swot-item threat">
+                            <strong>Menaces :</strong><br>
+                            • Régulations données (RGPD)<br>
+                            • Concurrence agressive<br>
+                            • Récession économique<br>
+                            • Ad blockers et privacy focus
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <strong>🔥 Tendances 2024 :</strong><br>
+                        ${selectedTrends.map(t => `• ${t}`).join('<br>')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function generateSocialStrategy() {
+            const platforms = [
+                { name: 'Instagram', focus: 'Stories, Reels, IGTV', audience: '18-34 ans', content: 'Visuel, lifestyle, behind-the-scenes' },
+                { name: 'LinkedIn', focus: 'B2B, recrutement, thought leadership', audience: 'Professionnels', content: 'Articles, case studies, networking' },
+                { name: 'TikTok', focus: 'Génération Z, viralité', audience: '16-24 ans', content: 'Format court, divertissement, challenges' },
+                { name: 'YouTube', focus: 'Éducation, tutoriels, brand building', audience: 'Large', content: 'Vidéo longue, séries, documentaires' }
+            ];
+            
+            let html = `
+                <div class="strategy-card">
+                    <h3 style="color: #2C3E50; margin-bottom: 15px;">📱 Stratégie Social Media 2024</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+            `;
+            
+            platforms.forEach(platform => {
+                html += `
+                    <div style="background: #e8f4fd; padding: 12px; border-radius: 8px; border-left: 4px solid #3498DB;">
+                        <strong>${platform.name}</strong><br>
+                        <small>Focus: ${platform.focus}</small><br>
+                        <small>Audience: ${platform.audience}</small><br>
+                        <small>Contenu: ${platform.content}</small>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    
+                    <strong>🎯 Plan d'action recommandé :</strong><br>
+                    • 3-5 posts/semaine par plateforme<br>
+                    • Mix de contenu: 40% éducatif, 30% promotionnel, 30% engagement<br>
+                    • Budget ads: 70% performance, 30% brand awareness<br>
+                    • KPI principaux: Engagement rate, CTR, Conversion rate
+                    
+                    <div class="roi-calculator">
+                        <strong>💰 Estimation ROI Social Media :</strong><br>
+                        • Budget recommandé: 2-5% du CA<br>
+                        • ROI attendu: 200-400%<br>
+                        • Time to impact: 3-6 mois<br>
+                        • CAC cible: 15-25€ selon l'industrie
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        async function generateContentIdeas(query) {
+            const contentTypes = [
+                { type: "📝 Article Blog", topic: "10 tendances marketing 2024 à ne pas manquer", keywords: ["tendances", "marketing", "2024"] },
+                { type: "🎥 Vidéo YouTube", topic: "Case study: Campagne réussie en 30 jours", keywords: ["case study", "succès", "campagne"] },
+                { type: "📱 Carousel Instagram", topic: "Les 5 erreurs marketing les plus courantes", keywords: ["erreurs", "conseils", "marketing"] },
+                { type: "📊 Infographie", topic: "Statistiques marketing digital 2024", keywords: ["stats", "data", "infographie"] },
+                { type: "🎙️ Podcast", topic: "Interview d'un expert en growth hacking", keywords: ["interview", "expert", "growth hacking"] },
+                { type: "📧 Newsletter", topic: "Actualités et insights marketing de la semaine", keywords: ["newsletter", "actualités", "insights"] }
+            ];
+            
+            // Sélectionner 4-5 idées aléatoires
+            const selectedIdeas = contentTypes.sort(() => 0.5 - Math.random()).slice(0, 5);
+            
+            let html = `
+                <div class="strategy-card">
+                    <h3 style="color: #2C3E50; margin-bottom: 15px;">✍️ Idées de Contenu Marketing</h3>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <strong>🎯 Basé sur : "${query}"</strong>
+                    </div>
+            `;
+            
+            selectedIdeas.forEach(idea => {
+                html += `
+                    <div class="content-idea">
+                        <strong>${idea.type}</strong><br>
+                        "${idea.topic}"<br>
+                        <small style="color: #666;">Keywords: ${idea.keywords.join(', ')}</small>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    <div style="margin-top: 15px; padding: 12px; background: #fef9e7; border-radius: 8px;">
+                        <strong>📅 Calendrier éditorial suggéré :</strong><br>
+                        • 3-4 posts/semaine sur réseaux sociaux<br>
+                        • 1 article blog/semaine<br>
+                        • 1 vidéo/mois<br>
+                        • Newsletter bi-mensuelle<br>
+                        • 1 infographie/mois
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        async function calculateROI(query) {
+            // Extraire le budget de la requête
+            const budgetMatch = query.match(/(\d+)\s*(€|euros|euro|budget)/i);
+            const budget = budgetMatch ? parseInt(budgetMatch[1]) : 5000;
+            
+            // Calculs marketing simulés
+            const impressions = budget * 25; // 25 impressions par euro
+            const clicks = impressions * 0.04; // 4% CTR
+            const conversions = clicks * 0.03; // 3% conversion rate
+            const revenue = conversions * 150; // Valeur moyenne par conversion
+            const profit = revenue - budget;
+            const roi = (profit / budget) * 100;
+            
+            let roiColor = '#27AE60';
+            let roiMessage = 'Excellent investissement!';
+            
+            if (roi < 100) {
+                roiColor = '#F39C12';
+                roiMessage = 'Investissement à optimiser';
+            }
+            if (roi < 50) {
+                roiColor = '#E74C3C';
+                roiMessage = 'Attention: ROI faible';
+            }
+            
+            return `
+                <div class="roi-calculator">
+                    <h3 style="color: #2C3E50; margin-bottom: 15px;">💰 Calculateur ROI Marketing</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px;">
+                        <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #2C3E50;">${budget.toLocaleString()}€</div>
+                            <div style="font-size: 0.8rem; color: #666;">Budget investi</div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #27AE60;">${revenue.toLocaleString()}€</div>
+                            <div style="font-size: 0.8rem; color: #666;">Revenus générés</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #e8f4fd; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <strong>📊 Projections marketing :</strong><br>
+                        • Impressions: ${impressions.toLocaleString()}<br>
+                        • Clics: ${clicks.toLocaleString()} (CTR: 4%)<br>
+                        • Conversions: ${conversions.toLocaleString()} (Taux: 3%)<br>
+                        • Valeur/conversion moyenne: 150€
+                    </div>
+                    
+                    <div style="background: ${roiColor}20; padding: 15px; border-radius: 8px; border-left: 4px solid ${roiColor};">
+                        <strong style="color: ${roiColor};">🎯 ROI : ${roi.toFixed(1)}%</strong><br>
+                        <small style="color: ${roiColor};">${roiMessage}</small>
+                    </div>
+                    
+                    <div style="margin-top: 15px; font-size: 0.9rem; color: #7f8c8d;">
+                        <i class="fas fa-lightbulb"></i> <strong>Recommandations :</strong><br>
+                        ${roi > 150 ? 
+                            '• Augmenter le budget progressivement<br>• Tester de nouveaux canaux<br>• Optimiser le funnel de conversion' : 
+                            '• Améliorer le taux de conversion<br>• Réduire le coût par clic<br>• A/B tester les landing pages'}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ==================== RÉPONSE PRINCIPALE ====================
+        async function getMarketingResponse(userMessage) {
+            const message = userMessage.toLowerCase().trim();
+            
+            // 1. Recherche/scraping web
+            if (message.includes('recherche') || message.includes('web') || 
+                message.includes('scraping') || message.includes('actualité') ||
+                message.includes('wikipedia') || conversationContext.lastSearch) {
+                
+                // Extraire la requête
+                let searchQuery = message;
+                if (message.includes('recherche')) {
+                    searchQuery = message.replace('recherche', '').replace('web', '').trim();
+                }
+                
+                if (searchQuery && searchQuery.length > 2) {
+                    conversationContext.lastSearch = searchQuery;
+                    return await searchWebMarketing(searchQuery);
+                }
+            }
+            
+            // 2. Analyse de marché
+            if (message.includes('analyse') || message.includes('marché') || 
+                message.includes('swot') || message.includes('pestel')) {
+                return await generateMarketingAnalysis(message);
+            }
+            
+            // 3. Stratégie social media
+            if (message.includes('social') || message.includes('réseau') || 
+                message.includes('instagram') || message.includes('facebook')) {
+                return await generateSocialStrategy();
+            }
+            
+            // 4. Contenu marketing
+            if (message.includes('contenu') || message.includes('blog') || 
+                message.includes('vidéo') || message.includes('article')) {
+                return await generateContentIdeas(message);
+            }
+            
+            // 5. ROI et calculs
+            if (message.includes('roi') || message.includes('retour') || 
+                message.includes('investissement') || message.includes('calcul')) {
+                return await calculateROI(message);
+            }
+            
+            // 6. Salutations
+            if (message.includes('bonjour') || message.includes('salut')) {
+                return `
+                    <div class="strategy-card">
+                        <h3 style="color: #2C3E50;">👋 Bonjour !</h3>
+                        Je suis votre assistant marketing avec scraping web intégré.<br><br>
+                        <strong>Commandes disponibles :</strong><br>
+                        • "recherche [sujet]" - Scraping web en direct<br>
+                        • "analyse marché" - Analyse marketing complète<br>
+                        • "stratégie social media" - Plan d'action réseaux<br>
+                        • "idées contenu" - Suggestions de création<br>
+                        • "calcul ROI" - Calculateur retour sur investissement<br><br>
+                        <strong>Sélectionnez vos sources ci-dessus et commencez !</strong>
+                    </div>
+                `;
+            }
+            
+            // 7. Aide
+            if (message.includes('aide') || message.includes('?')) {
+                return `
+                    <div class="strategy-card">
+                        <h3 style="color: #2C3E50;">📚 Aide - Assistant Marketing</h3>
+                        <strong>Scraping Web Direct :</strong><br>
+                        1. Sélectionnez vos sources ci-dessus<br>
+                        2. Tapez "recherche [votre sujet]"<br>
+                        3. Ou cliquez sur "🌐 Recherche Web"<br><br>
+                        
+                        <strong>Sources disponibles :</strong><br>
+                        • Wikipedia : Articles encyclopédiques<br>
+                        • Actualités : News marketing récentes<br>
+                        • DuckDuckGo : Informations générales<br><br>
+                        
+                        <strong>Fonctions marketing :</strong><br>
+                        • Analyse SWOT/PESTEL<br>
+                        • Stratégie social media<br>
+                        • Générateur de contenu<br>
+                        • Calculateur ROI<br>
+                        • Personas clients<br><br>
+                        
+                        <em>Aucune installation requise • Tout fonctionne dans votre navigateur</em>
+                    </div>
+                `;
+            }
+            
+            // Réponse par défaut
+            return `
+                <div class="strategy-card">
+                    <strong>Assistant Marketing IA</strong><br><br>
+                    Je suis spécialisé en analyse marketing et scraping web.<br><br>
+                    <strong>Essayez :</strong><br>
+                    • "recherche marketing digital 2024"<br>
+                    • "analyse marché e-commerce"<br>
+                    • "stratégie réseaux sociaux"<br>
+                    • "idées contenu pour Instagram"<br>
+                    • "calcul ROI avec 5000€ budget"<br><br>
+                    <em>Sélectionnez vos sources de scraping ci-dessus avant de rechercher.</em>
+                </div>
+            `;
+        }
+        
+        // ==================== GESTION DES MESSAGES ====================
+        async function processUserMessage() {
+            const message = userInput.value.trim();
+            
+            if (message === '') {
+                showNotification("Veuillez taper un message", 'warning');
+                return;
+            }
+            
+            // Ajouter message utilisateur
+            addMessage(message, true);
+            userInput.value = '';
+            
+            // Afficher l'indicateur de frappe
+            showTypingIndicator();
+            
+            // Traiter la réponse
+            setTimeout(async () => {
+                hideTypingIndicator();
+                
+                try {
+                    const response = await getMarketingResponse(message);
+                    addMessage(response);
+                    
+                } catch (error) {
+                    console.error("Erreur:", error);
+                    addMessage("Je rencontre des difficultés. Veuillez réessayer.");
+                }
+            }, 800 + Math.random() * 800);
+        }
+        
+        // ==================== ÉVÉNEMENTS ====================
+        sendButton.addEventListener('click', processUserMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                processUserMessage();
+            }
+        });
+        
+        // Actions rapides
+        quickActions.forEach(action => {
+            action.addEventListener('click', () => {
+                const question = action.getAttribute('data-question');
+                userInput.value = question;
+                processUserMessage();
+            });
+        });
+        
+        // ==================== DÉMARRAGE ====================
+        window.onload = () => {
+            // Initialiser l'heure
+            document.getElementById('initial-time').textContent = getCurrentTime();
+            
+            // Mettre à jour le statut
+            apiStatus.textContent = "En ligne • Scraping Web Actif";
+            
+            // Message de bienvenue
+            setTimeout(() => {
+                addMessage(`
+                    <div class="strategy-card">
+                        <h3 style="color: #2ECC71;"><i class="fas fa-check-circle"></i> Système Prêt</h3>
+                        <strong>Assistant Marketing IA activé ✓</strong><br><br>
+                        <strong>Fonctionnalités activées :</strong><br>
+                        • Scraping web en direct (sans serveur)<br>
+                        • Analyse marketing avancée<br>
+                        • Génération de stratégies<br>
+                        • Calculs ROI & KPI<br>
+                        • Dashboard en temps réel<br><br>
+                        <strong>Pour commencer :</strong><br>
+                        1. Sélectionnez vos sources ci-dessus<br>
+                        2. Tapez "recherche [sujet]"<br>
+                        3. Ou utilisez les boutons d'actions rapides<br><br>
+                        <em style="color: #27AE60;">Aucune installation • Aucun serveur requis • Tout fonctionne localement</em>
+                    </div>
+                `);
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

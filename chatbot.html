@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach d'Équipe - Formateur & Psychologue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2d5b8c, #3a7ca5);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            display: flex;
+            gap: 20px;
+        }
+
+        .chatbot-container {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .drawing-container {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(to right, #2d5b8c, #3a7ca5);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .drawing-header {
+            background: linear-gradient(to right, #1a936f, #88d498);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chatbot-header h1, .drawing-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .chatbot-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            word-wrap: break-word;
+        }
+
+        .bot .message-content {
+            background-color: white;
+            border-bottom-left-radius: 5px;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .user .message-content {
+            background: linear-gradient(to right, #2d5b8c, #3a7ca5);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .user .message-time {
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background-color: white;
+            display: flex;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #f8f9fa;
+        }
+
+        #user-input:focus {
+            border-color: #3a7ca5;
+            background-color: white;
+        }
+
+        #send-button {
+            background: linear-gradient(to right, #2d5b8c, #3a7ca5);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-left: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(58, 124, 165, 0.4);
+        }
+
+        .quick-actions {
+            display: flex;
+            padding: 15px 20px;
+            background-color: #f0f7ff;
+            overflow-x: auto;
+            gap: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .quick-action {
+            padding: 10px 18px;
+            background-color: white;
+            border: 1px solid #d0e4ff;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            color: #2d5b8c;
+            font-weight: 500;
+        }
+
+        .quick-action:hover {
+            background-color: #e6f0ff;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(45, 91, 140, 0.15);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #3a7ca5;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingAnimation {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        .message-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .bot .message-icon {
+            background: linear-gradient(to right, #2d5b8c, #3a7ca5);
+            color: white;
+        }
+
+        .user .message-icon {
+            background-color: #e0e0e0;
+            color: #666;
+        }
+
+        /* Zone de dessin - transformée en tableau blanc collaboratif */
+        .drawing-area {
+            flex: 1;
+            position: relative;
+            background-color: #f8f9fa;
+        }
+
+        #drawing-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+            background-color: white;
+        }
+
+        .drawing-tools {
+            display: flex;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-top: 1px solid #e0e0e0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .drawing-tool {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1a936f;
+        }
+
+        .drawing-tool.active {
+            background-color: #1a936f;
+            color: white;
+            border-color: #1a936f;
+        }
+
+        .drawing-tool:hover:not(.active) {
+            background-color: #e8f5f0;
+        }
+
+        .color-picker {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            cursor: pointer;
+        }
+
+        .color-picker.active {
+            border-color: #333;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .clear-button {
+            padding: 8px 15px;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .clear-button:hover {
+            background-color: #ff5252;
+        }
+
+        .drawing-info {
+            padding: 12px 20px;
+            background-color: #e8f4f0;
+            font-size: 0.9rem;
+            color: #1a936f;
+            text-align: center;
+            border-bottom: 1px solid #d0e8e0;
+            font-weight: 500;
+        }
+
+        .knowledge-category {
+            padding: 5px 10px;
+            background-color: #e8f4fd;
+            border-radius: 5px;
+            margin: 3px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .system-message {
+            background-color: #f0f7ff;
+            border-left: 4px solid #2d5b8c;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.9rem;
+            color: #2d5b8c;
+        }
+
+        .bot-command {
+            color: #3a7ca5;
+            font-weight: bold;
+        }
+
+        .drawing-preview {
+            max-width: 200px;
+            max-height: 150px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(to right, #2d5b8c, #3a7ca5);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .coaching-badge {
+            background: linear-gradient(to right, #1a936f, #88d498);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .therapy-badge {
+            background: linear-gradient(to right, #8a2387, #f27121);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .coaching-tip {
+            background-color: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .therapy-note {
+            background-color: #f9f0ff;
+            border-left: 4px solid #8a2387;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .team-exercise {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .mood-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .mood-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .mood-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+        }
+
+        .mood-btn.selected {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+            color: #1976d2;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                max-height: 95vh;
+            }
+            
+            .chatbot-container, .drawing-container {
+                height: 50vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .drawing-tools {
+                justify-content: center;
+            }
+            
+            .quick-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Partie Chatbot améliorée -->
+        <div class="chatbot-container">
+            <div class="chatbot-header">
+                <div>
+                    <h1><i class="fas fa-hands-helping"></i> Coach d'Équipe & Formateur</h1>
+                    <div class="chatbot-status">
+                        <div class="status-indicator"></div>
+                        <span>En ligne • Mode: Coaching d'équipe & Développement</span>
+                    </div>
+                </div>
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i> Retour aux agents
+                </button>
+                <div>
+                    <i class="fas fa-brain" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action" data-question="Bonjour, coach">👋 Présentation</div>
+                <div class="quick-action" data-question="Problème d'équipe">🤝 Conflit d'équipe</div>
+                <div class="quick-action" data-question="Manque de motivation">💪 Motivation</div>
+                <div class="quick-action" data-question="Communication difficile">🗣️ Communication</div>
+                <div class="quick-action" data-question="Stress au travail">😰 Stress</div>
+                <div class="quick-action" data-question="Exercice team building">🏗️ Team building</div>
+                <div class="quick-action" data-question="Évaluation d'équipe">📊 Diagnostic</div>
+                <div class="quick-action" data-question="Plan d'amélioration">📈 Amélioration</div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <div class="message-content">
+                        <strong>Bonjour ! Je suis votre coach d'équipe et formateur en développement professionnel. <span class="coaching-badge">COACH CERTIFIÉ</span></strong><br><br>
+                        Je peux vous aider à :<br>
+                        • Résoudre les conflits d'équipe<br>
+                        • Améliorer la communication interne<br>
+                        • Augmenter la motivation et l'engagement<br>
+                        • Gérer le stress et prévenir le burn-out<br>
+                        • Développer des compétences de leadership<br>
+                        • Créer des exercices de team building<br>
+                        • Établir des plans d'amélioration d'équipe<br><br>
+                        Comment puis-je vous aider aujourd'hui ?
+                    </div>
+                    <div class="message-time" id="initial-time"></div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="chat-input-container">
+                <input type="text" id="user-input" placeholder="Décrivez votre situation d'équipe ou votre besoin..." autocomplete="off">
+                <button id="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Partie Dessin transformée en tableau blanc collaboratif -->
+        <div class="drawing-container">
+            <div class="drawing-header">
+                <div>
+                    <h1><i class="fas fa-chalkboard-teacher"></i> Tableau Blanc Collaboratif</h1>
+                    <div style="font-size: 0.9rem; margin-top: 5px;">
+                        Visualisez vos idées, plans et exercices d'équipe
+                    </div>
+                </div>
+                <div>
+                    <i class="fas fa-users" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+            
+            <div class="drawing-info">
+                <span id="drawing-status">Mode: Tableau d'équipe • Dessinez vos idées, organigrammes, stratégies</span>
+            </div>
+            
+            <div class="drawing-area">
+                <canvas id="drawing-canvas"></canvas>
+            </div>
+            
+            <div class="drawing-tools">
+                <div class="color-options">
+                    <div class="color-picker active" style="background-color: #2d5b8c;" data-color="#2d5b8c"></div>
+                    <div class="color-picker" style="background-color: #1a936f;" data-color="#1a936f"></div>
+                    <div class="color-picker" style="background-color: #8a2387;" data-color="#8a2387"></div>
+                    <div class="color-picker" style="background-color: #f27121;" data-color="#f27121"></div>
+                    <div class="color-picker" style="background-color: #333333;" data-color="#333333"></div>
+                    <div class="color-picker" style="background-color: #ff6b6b;" data-color="#ff6b6b"></div>
+                </div>
+                
+                <div class="drawing-tool active" data-tool="draw">
+                    <i class="fas fa-pencil-alt"></i> Crayon
+                </div>
+                <div class="drawing-tool" data-tool="line">
+                    <i class="fas fa-slash"></i> Ligne
+                </div>
+                <div class="drawing-tool" data-tool="rectangle">
+                    <i class="fas fa-square"></i> Rectangle
+                </div>
+                <div class="drawing-tool" data-tool="circle">
+                    <i class="fas fa-circle"></i> Cercle
+                </div>
+                <div class="drawing-tool" data-tool="erase">
+                    <i class="fas fa-eraser"></i> Gomme
+                </div>
+                
+                <div style="margin-left: auto;">
+                    <button class="clear-button" id="clear-canvas">
+                        <i class="fas fa-trash"></i> Effacer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== INITIALISATION ====================
+        // Éléments DOM
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quickActions = document.querySelectorAll('.quick-action');
+        
+        // Éléments pour le dessin
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const colorPickers = document.querySelectorAll('.color-picker');
+        const drawingTools = document.querySelectorAll('.drawing-tool');
+        const clearButton = document.getElementById('clear-canvas');
+        const drawingStatus = document.getElementById('drawing-status');
+        
+        // Variables pour le dessin
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentTool = 'draw';
+        let currentColor = '#2d5b8c';
+        let startX = 0;
+        let startY = 0;
+        
+        // Variables pour le coaching
+        let coachingContext = {
+            userName: '',
+            teamSize: 0,
+            teamMood: 'neutral',
+            teamIssues: [],
+            lastTopic: 'présentation',
+            sessionStartTime: new Date()
+        };
+        
+        // Base de connaissances pour le coaching d'équipe
+        const coachingKnowledge = {
+            conflict: {
+                description: "Résolution de conflits",
+                techniques: [
+                    "Écoute active sans jugement",
+                    "Recadrage des positions",
+                    "Recherche d'intérêts communs",
+                    "Médiation facilitée",
+                    "Technique DESC (Décrire, Exprimer, Spécifier, Conséquences)"
+                ]
+            },
+            motivation: {
+                description: "Amélioration de la motivation",
+                techniques: [
+                    "Reconnaissance des accomplissements",
+                    "Autonomie et responsabilisation",
+                    "Défis stimulants mais atteignables",
+                    "Lien entre travail et sens",
+                    "Feedback constructif régulier"
+                ]
+            },
+            communication: {
+                description: "Communication efficace",
+                techniques: [
+                    "Réunions structurées avec ordre du jour",
+                    "Communication non-violente",
+                    "Écoute active et reformulation",
+                    "Feedback sandwich (positif-négatif-positif)",
+                    "Clarté des attentes et objectifs"
+                ]
+            },
+            stress: {
+                description: "Gestion du stress",
+                techniques: [
+                    "Identification des sources de stress",
+                    "Techniques de respiration et méditation",
+                    "Délégation et priorisation",
+                    "Équilibre vie professionnelle/personnelle",
+                    "Création d'environnement de soutien"
+                ]
+            },
+            teambuilding: {
+                description: "Exercices de team building",
+                techniques: [
+                    "Activités de confiance et coopération",
+                    "Projets collaboratifs transversaux",
+                    "Rétrospectives d'équipe régulières",
+                    "Jeux de rôle et simulations",
+                    "Célébrations des succès collectifs"
+                ]
+            },
+            leadership: {
+                description: "Développement du leadership",
+                techniques: [
+                    "Leadership situationnel",
+                    "Coaching individuel des membres",
+                    "Délégation efficace",
+                    "Prise de décision participative",
+                    "Vision partagée et inspiration"
+                ]
+            }
+        };
+        
+        // Initialiser l'heure du premier message
+        document.getElementById('initial-time').textContent = getCurrentTime();
+        
+        // Initialiser le canvas de dessin
+        function initCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Dessiner une grille discrète pour le tableau blanc
+            drawGrid();
+            
+            console.log("Tableau blanc initialisé pour le coaching d'équipe");
+        }
+        
+        // Dessiner une grille discrète
+        function drawGrid() {
+            ctx.strokeStyle = '#f0f0f0';
+            ctx.lineWidth = 0.5;
+            
+            // Lignes verticales
+            for (let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Lignes horizontales
+            for (let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Réinitialiser pour le dessin normal
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = 3;
+        }
+        
+        // Redimensionner le canvas quand la fenêtre change
+        window.addEventListener('resize', initCanvas);
+        
+        // ==================== FONCTIONS UTILITAIRES ====================
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        function addMessage(content, isUser = false, isSystem = false, type = 'normal') {
+            try {
+                const messageDiv = document.createElement('div');
+                
+                if (isSystem) {
+                    messageDiv.className = 'system-message';
+                    messageDiv.innerHTML = `<i class="fas fa-info-circle"></i> ${content}`;
+                    chatMessages.appendChild(messageDiv);
+                } else {
+                    messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+                    
+                    // Icône pour le message
+                    const iconDiv = document.createElement('div');
+                    iconDiv.className = 'message-icon';
+                    iconDiv.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-hands-helping"></i>';
+                    
+                    // Contenu du message
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'message-content';
+                    
+                    // Ajouter des badges selon le type
+                    let badge = '';
+                    if (type === 'coaching') badge = '<span class="coaching-badge">CONSEIL COACHING</span>';
+                    if (type === 'therapy') badge = '<span class="therapy-badge">PSYCHOLOGIE ÉQUIPE</span>';
+                    if (type === 'exercise') badge = '<span class="ai-badge">EXERCICE PRATIQUE</span>';
+                    
+                    // Si c'est une réponse du bot avec du HTML
+                    if (!isUser && typeof content === 'string' && content.includes('<')) {
+                        contentDiv.innerHTML = badge + content;
+                    } else {
+                        contentDiv.innerHTML = badge + (content || "Message vide");
+                    }
+                    
+                    // Heure du message
+                    const timeDiv = document.createElement('div');
+                    timeDiv.className = 'message-time';
+                    timeDiv.textContent = getCurrentTime();
+                    
+                    // Assembler le message
+                    messageDiv.appendChild(iconDiv);
+                    messageDiv.appendChild(contentDiv);
+                    messageDiv.appendChild(timeDiv);
+                    
+                    // Ajouter au chat
+                    chatMessages.appendChild(messageDiv);
+                    
+                    // Ajouter des classes spéciales pour les types de messages
+                    if (type === 'coaching' && !isUser) {
+                        const tipDiv = document.createElement('div');
+                        tipDiv.className = 'coaching-tip';
+                        tipDiv.innerHTML = '<i class="fas fa-lightbulb"></i> <strong>Conseil coaching :</strong> Cette approche a fait ses preuves dans des équipes similaires.';
+                        chatMessages.appendChild(tipDiv);
+                    }
+                    
+                    if (type === 'therapy' && !isUser) {
+                        const noteDiv = document.createElement('div');
+                        noteDiv.className = 'therapy-note';
+                        noteDiv.innerHTML = '<i class="fas fa-heart"></i> <strong>Note bien-être :</strong> Prenez en compte la santé mentale de l\'équipe dans cette approche.';
+                        chatMessages.appendChild(noteDiv);
+                    }
+                    
+                    if (type === 'exercise' && !isUser) {
+                        const exerciseDiv = document.createElement('div');
+                        exerciseDiv.className = 'team-exercise';
+                        exerciseDiv.innerHTML = '<i class="fas fa-users"></i> <strong>Exercice d\'équipe :</strong> Utilisez le tableau blanc pour visualiser cet exercice.';
+                        chatMessages.appendChild(exerciseDiv);
+                    }
+                }
+                
+                // Faire défiler vers le bas
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return true;
+            } catch (error) {
+                console.error("Erreur dans addMessage:", error);
+                return false;
+            }
+        }
+        
+        function showTypingIndicator() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+        
+        // ==================== FONCTIONS DE COACHING SPÉCIALISÉES ====================
+        
+        // Analyser l'humeur de l'équipe
+        function analyzeTeamMood(message) {
+            const moodKeywords = {
+                'positive': ['motivé', 'enthousiaste', 'confiant', 'satisfait', 'fier', 'engagé', 'unie', 'collaboratif'],
+                'negative': ['stressé', 'démotivé', 'conflictuel', 'tendu', 'frustré', 'fatigué', 'isolé', 'découragé'],
+                'neutral': ['stable', 'normal', 'routine', 'habituel', 'correct', 'acceptable']
+            };
+            
+            let detectedMood = 'neutral';
+            let moodScore = {positive: 0, negative: 0, neutral: 0};
+            
+            const words = message.toLowerCase().split(' ');
+            
+            words.forEach(word => {
+                for (const mood in moodKeywords) {
+                    if (moodKeywords[mood].includes(word)) {
+                        moodScore[mood]++;
+                    }
+                }
+            });
+            
+            // Déterminer l'humeur dominante
+            if (moodScore.positive > moodScore.negative && moodScore.positive > moodScore.neutral) {
+                detectedMood = 'positive';
+            } else if (moodScore.negative > moodScore.positive && moodScore.negative > moodScore.neutral) {
+                detectedMood = 'negative';
+            }
+            
+            coachingContext.teamMood = detectedMood;
+            return detectedMood;
+        }
+        
+        // Générer un exercice de team building
+        function generateTeamBuildingExercise(teamSize, issue) {
+            const exercises = [
+                {
+                    name: "Le Blason d'Équipe",
+                    description: "Chaque membre dessine un blason représentant ses forces, puis l'équipe crée un blason commun.",
+                    duration: "45 minutes",
+                    materials: "Papier, feutres, tableau blanc",
+                    steps: [
+                        "Individuellement, dessinez un blason avec 4 sections : forces, valeurs, passions, objectifs",
+                        "Partagez vos blasons avec l'équipe",
+                        "Créez un blason commun qui intègre les éléments de chacun",
+                        "Discutez des synergies et complémentarités"
+                    ]
+                },
+                {
+                    name: "La Tour de Spaghetti",
+                    description: "Construction collaborative d'une tour avec des spaghettis et des marshmallows.",
+                    duration: "30 minutes",
+                    materials: "Spaghettis, marshmallows, ficelle, scotch",
+                    steps: [
+                        "Divisez l'équipe en groupes de 3-4",
+                        "Donnez les matériaux à chaque groupe",
+                        "Objectif : construire la tour la plus haute en 25 minutes",
+                        "Débriefing sur la communication, leadership et collaboration"
+                    ]
+                },
+                {
+                    name: "Les Valeurs Partagées",
+                    description: "Identification et priorisation des valeurs communes de l'équipe.",
+                    duration: "60 minutes",
+                    materials: "Post-its, tableau blanc, marqueurs",
+                    steps: [
+                        "Brainstorming individuel sur les valeurs importantes",
+                        "Regroupement et catégorisation des valeurs",
+                        "Vote pour les 5 valeurs principales",
+                        "Création d'une charte d'équipe basée sur ces valeurs"
+                    ]
+                },
+                {
+                    name: "Le Défi de la Communication",
+                    description: "Exercice pour améliorer la communication et l'écoute active.",
+                    duration: "40 minutes",
+                    materials: "Aucun",
+                    steps: [
+                        "Par deux, dos à dos : un décrit un dessin, l'autre le reproduit",
+                        "Débriefing sur la clarté des instructions et l'écoute",
+                        "Deuxième tour avec face à face et questions autorisées",
+                        "Comparaison des résultats et apprentissages"
+                    ]
+                }
+            ];
+            
+            // Sélectionner un exercice adapté
+            let selectedExercise;
+            if (issue.includes('communication')) {
+                selectedExercise = exercises[3];
+            } else if (issue.includes('conflict') || teamSize > 8) {
+                selectedExercise = exercises[0];
+            } else if (issue.includes('motivation')) {
+                selectedExercise = exercises[2];
+            } else {
+                selectedExercise = exercises[1];
+            }
+            
+            return selectedExercise;
+        }
+        
+        // Générer un plan d'amélioration
+        function generateImprovementPlan(issues) {
+            const plan = {
+                titre: "Plan d'Amélioration d'Équipe",
+                durée: "30 jours",
+                objectifs: [],
+                actions: [],
+                indicateurs: []
+            };
+            
+            if (issues.includes('communication')) {
+                plan.objectifs.push("Améliorer la transparence et la fréquence des communications");
+                plan.actions.push([
+                    "Mettre en place des réunions courtes quotidiennes (15 min)",
+                    "Créer un canal de communication dédié aux projets",
+                    "Former à la communication non-violente"
+                ]);
+                plan.indicateurs.push("Réduction de 50% des malentendus signalés");
+            }
+            
+            if (issues.includes('conflict')) {
+                plan.objectifs.push("Résoudre les conflits existants et prévenir les futurs");
+                plan.actions.push([
+                    "Organiser des sessions de médiation pour les conflits actuels",
+                    "Établir des règles claires de résolution de conflits",
+                    "Former un référent conflit dans l'équipe"
+                ]);
+                plan.indicateurs.push("Augmentation de la satisfaction relationnelle dans l'équipe");
+            }
+            
+            if (issues.includes('motivation')) {
+                plan.objectifs.push("Augmenter l'engagement et la motivation de l'équipe");
+                plan.actions.push([
+                    "Mettre en place un système de reconnaissance hebdomadaire",
+                    "Définir des objectifs individuels alignés avec les aspirations",
+                    "Créer des opportunités de développement professionnel"
+                ]);
+                plan.indicateurs.push("Augmentation de 20% du score d'engagement dans le prochain sondage");
+            }
+            
+            if (issues.includes('stress')) {
+                plan.objectifs.push("Réduire le stress et prévenir le burn-out");
+                plan.actions.push([
+                    "Instaurer des pauses obligatoires",
+                    "Former aux techniques de gestion du stress",
+                    "Réviser la charge de travail et les délais"
+                ]);
+                plan.indicateurs.push("Réduction des arrêts maladie liés au stress");
+            }
+            
+            return plan;
+        }
+        
+        // ==================== SYSTÈME DE RÉPONSE COACHING ====================
+        async function getCoachResponse(userMessage) {
+            try {
+                const message = userMessage.toLowerCase().trim();
+                
+                // 1. Analyser l'humeur de l'équipe
+                const teamMood = analyzeTeamMood(message);
+                
+                // 2. Salutations et présentation
+                if (message.includes('bonjour') || message.includes('salut') || 
+                    message.includes('coucou') || message.includes('hello') || 
+                    message.includes('hey') || message.includes('présentation')) {
+                    
+                    coachingContext.lastTopic = 'présentation';
+                    
+                    if (!coachingContext.userName) {
+                        return "Bonjour ! Je suis votre coach d'équipe et formateur en développement professionnel. <br><br>Pour mieux vous accompagner, pourriez-vous me donner votre prénom et la taille de votre équipe ?";
+                    } else {
+                        return `Bonjour ${coachingContext.userName} ! Comment va votre équipe de ${coachingContext.teamSize} personnes aujourd'hui ? Décrivez-moi la situation.`;
+                    }
+                }
+                
+                // 3. Collecter les informations sur l'équipe
+                if ((message.includes('équipe') || message.includes('personnes') || message.includes('collaborateurs')) && 
+                    (/\d+/.test(message) || coachingContext.teamSize === 0)) {
+                    
+                    const teamSizeMatch = message.match(/\d+/);
+                    if (teamSizeMatch) {
+                        coachingContext.teamSize = parseInt(teamSizeMatch[0]);
+                    }
+                    
+                    // Essayer d'extraire le nom
+                    const nameMatch = message.match(/(je suis|mon nom est|appelez-moi)\s+([a-zA-ZÀ-ÿ]+)/i);
+                    if (nameMatch && nameMatch[2]) {
+                        coachingContext.userName = nameMatch[2];
+                    }
+                    
+                    if (coachingContext.userName && coachingContext.teamSize > 0) {
+                        return `Merci ${coachingContext.userName}. Je note que vous gérez une équipe de ${coachingContext.teamSize} personnes. <br><br>Quels sont les défis principaux que vous rencontrez actuellement avec votre équipe ?`;
+                    }
+                }
+                
+                // 4. Problèmes d'équipe spécifiques
+                if (message.includes('problème') || message.includes('défi') || message.includes('difficulté') ||
+                    message.includes('conflit') || message.includes('tension') || message.includes('désaccord')) {
+                    
+                    coachingContext.lastTopic = 'problème';
+                    coachingContext.teamIssues.push('conflict');
+                    
+                    return `<div class="therapy-note" style="margin: 10px 0; padding: 10px;">
+                        <strong>📋 Analyse du conflit :</strong> Les conflits sont normaux dans les équipes mais doivent être gérés constructivement.
+                    </div>
+                    <strong>Approche recommandée :</strong><br><br>
+                    1. <u>Écoute active</u> : Organisez des entretiens individuels pour comprendre chaque perspective<br>
+                    2. <u>Recadrage</u> : Repositionnez le conflit comme une opportunité d'amélioration<br>
+                    3. <u>Médiation</u> : Facilitez une discussion ouverte avec des règles claires<br>
+                    4. <u>Solution collaborative</u> : Cherchez une solution qui satisfait toutes les parties<br><br>
+                    <em>Voulez-vous que je vous guide à travers un processus de résolution de conflit spécifique ?</em>`;
+                }
+                
+                // 5. Manque de motivation
+                if (message.includes('motivation') || message.includes('démotivé') || 
+                    message.includes('engagement') || message.includes('désintéressé')) {
+                    
+                    coachingContext.lastTopic = 'motivation';
+                    coachingContext.teamIssues.push('motivation');
+                    
+                    const exercise = generateTeamBuildingExercise(coachingContext.teamSize, 'motivation');
+                    
+                    return `<div class="coaching-tip" style="margin: 10px 0; padding: 10px;">
+                        <strong>💡 Conseil motivation :</strong> La motivation vient du sens, de l'autonomie et de la maîtrise.
+                    </div>
+                    <strong>Stratégies pour booster la motivation :</strong><br><br>
+                    1. <u>Donnez du sens</u> : Reliez les tâches aux objectifs globaux et à l'impact<br>
+                    2. <u>Augmentez l'autonomie</u> : Laissez plus de liberté sur le "comment"<br>
+                    3. <u>Reconnaissez les efforts</u> : Célébrez les petites victoires régulièrement<br>
+                    4. <u>Proposez des défis</u> : Des objectifs stimulants mais atteignables<br><br>
+                    <strong>Exercice recommandé : ${exercise.name}</strong><br>
+                    ${exercise.description}<br><br>
+                    <em>Souhaitez-vous que je détaille cet exercice ou en propose un autre ?</em>`;
+                }
+                
+                // 6. Communication difficile
+                if (message.includes('communication') || message.includes('incompréhension') || 
+                    message.includes('malentendu') || message.includes('information')) {
+                    
+                    coachingContext.lastTopic = 'communication';
+                    coachingContext.teamIssues.push('communication');
+                    
+                    return `<div class="team-exercise" style="margin: 10px 0; padding: 10px;">
+                        <strong>🗣️ Communication d'équipe :</strong> Une communication efficace réduit les erreurs de 50%.
+                    </div>
+                    <strong>Amélioration de la communication :</strong><br><br>
+                    1. <u>Réunions efficaces</u> : Ordre du jour envoyé à l'avance, durée limitée<br>
+                    2. <u>Écoute active</u> : Reformulez pour valider la compréhension<br>
+                    3. <u>Transparence</u> : Partagez les informations importantes rapidement<br>
+                    4. <u>Feedback constructif</u> : Utilisez la méthode "sandwich"<br>
+                    5. <u>Outils adaptés</u> : Choisissez les bons canaux pour le bon message<br><br>
+                    <em>Je peux vous aider à créer un protocole de communication sur mesure pour votre équipe. Intéressé ?</em>`;
+                }
+                
+                // 7. Stress au travail
+                if (message.includes('stress') || message.includes('burnout') || message.includes('burn-out') ||
+                    message.includes('pression') || message.includes('surcharge')) {
+                    
+                    coachingContext.lastTopic = 'stress';
+                    coachingContext.teamIssues.push('stress');
+                    
+                    return `<div class="therapy-note" style="margin: 10px 0; padding: 10px;">
+                        <strong>😌 Bien-être au travail :</strong> Le stress chronique réduit la productivité de 40%.
+                    </div>
+                    <strong>Gestion du stress en équipe :</strong><br><br>
+                    1. <u>Identification</u> : Cartographiez les sources de stress avec l'équipe<br>
+                    2. <u>Priorisation</u> : Distinguez l'urgent de l'important<br>
+                    3. <u>Délégation</u> : Répartissez la charge selon les compétences<br>
+                    4. <u>Pauses obligatoires</u> : Encouragez les vraies pauses déconnectées<br>
+                    5. <u>Environnement</u> : Créez un espace de travail apaisant<br><br>
+                    <em>Je peux vous guider pour mettre en place un plan de prévention du burn-out. Souhaitez-vous commencer ?</em>`;
+                }
+                
+                // 8. Exercice team building
+                if (message.includes('team building') || message.includes('cohésion') || 
+                    message.includes('exercice') || message.includes('activité')) {
+                    
+                    coachingContext.lastTopic = 'teambuilding';
+                    
+                    const exercise = generateTeamBuildingExercise(coachingContext.teamSize, coachingContext.teamIssues[0] || 'general');
+                    
+                    return `<strong>🏗️ Exercice de Team Building : ${exercise.name}</strong><br><br>
+                    <strong>Durée :</strong> ${exercise.duration}<br>
+                    <strong>Matériel nécessaire :</strong> ${exercise.materials}<br><br>
+                    <strong>Déroulement :</strong><br>`;
+                }
+                
+                // 9. Évaluation d'équipe
+                if (message.includes('évaluation') || message.includes('diagnostic') || 
+                    message.includes('état') || message.includes('santé')) {
+                    
+                    coachingContext.lastTopic = 'diagnostic';
+                    
+                    let issuesList = '';
+                    if (coachingContext.teamIssues.length > 0) {
+                        issuesList = coachingContext.teamIssues.map(issue => {
+                            const names = {
+                                'conflict': 'Conflits relationnels',
+                                'communication': 'Problèmes de communication',
+                                'motivation': 'Manque de motivation',
+                                'stress': 'Stress élevé'
+                            };
+                            return `<li>${names[issue] || issue}</li>`;
+                        }).join('');
+                    } else {
+                        issuesList = '<li>Aucun problème spécifique identifié pour le moment</li>';
+                    }
+                    
+                    return `<div class="system-message" style="margin: 10px 0; padding: 10px;">
+                        <strong>📊 Diagnostic d'équipe</strong>
+                    </div>
+                    <strong>Rapport d'évaluation :</strong><br><br>
+                    <strong>Équipe :</strong> ${coachingContext.userName || 'Non spécifié'}<br>
+                    <strong>Taille :</strong> ${coachingContext.teamSize || 'Non spécifiée'} personnes<br>
+                    <strong>Humeur générale :</strong> ${coachingContext.teamMood}<br>
+                    <strong>Problèmes identifiés :</strong><br>
+                    <ul>${issuesList}</ul><br>
+                    <strong>Durée de la session :</strong> ${Math.round((new Date() - coachingContext.sessionStartTime) / 60000)} minutes<br><br>
+                    <em>Souhaitez-vous établir un plan d'amélioration basé sur ce diagnostic ?</em>`;
+                }
+                
+                // 10. Plan d'amélioration
+                if (message.includes('plan') || message.includes('amélioration') || 
+                    message.includes('action') || message.includes('stratégie')) {
+                    
+                    coachingContext.lastTopic = 'plan';
+                    
+                    if (coachingContext.teamIssues.length === 0) {
+                        return "Pour créer un plan d'amélioration pertinent, j'ai d'abord besoin d'identifier les défis de votre équipe. Pouvez-vous décrire les problèmes principaux que vous rencontrez ?";
+                    }
+                    
+                    const plan = generateImprovementPlan(coachingContext.teamIssues);
+                    
+                    let planHtml = `<strong>${plan.titre} - ${plan.durée}</strong><br><br>`;
+                    
+                    planHtml += `<strong>Objectifs :</strong><br>`;
+                    plan.objectifs.forEach((obj, i) => {
+                        planHtml += `${i+1}. ${obj}<br>`;
+                    });
+                    
+                    planHtml += `<br><strong>Actions concrètes :</strong><br>`;
+                    plan.actions.forEach((actionSet, i) => {
+                        planHtml += `<u>Pour l'objectif ${i+1} :</u><br>`;
+                        actionSet.forEach((action, j) => {
+                            planHtml += `&nbsp;&nbsp;• ${action}<br>`;
+                        });
+                    });
+                    
+                    planHtml += `<br><strong>Indicateurs de succès :</strong><br>`;
+                    plan.indicateurs.forEach((ind, i) => {
+                        planHtml += `${i+1}. ${ind}<br>`;
+                    });
+                    
+                    planHtml += `<br><em>Utilisez le tableau blanc pour visualiser ce plan avec votre équipe !</em>`;
+                    
+                    return planHtml;
+                }
+                
+                // 11. Questions par défaut - approche coaching
+                coachingContext.lastTopic = 'général';
+                
+                if (teamMood === 'negative') {
+                    return `<div class="therapy-note" style="margin: 10px 0; padding: 10px;">
+                        <strong>🧠 Soutien psychologique :</strong> Je détecte un ton négatif. Il est important d'adresser le bien-être de l'équipe.
+                    </div>
+                    En tant que coach, je vous recommande de :<br><br>
+                    1. <u>Valider les émotions</u> : Reconnaître la difficulté sans jugement<br>
+                    2. <u>Créer un espace sécurisé</u> : Permettre l'expression des préoccupations<br>
+                    3. <u>Se concentrer sur les solutions</u> : Passer des problèmes aux actions<br>
+                    4. <u>Chercher des petits wins</u> : Célébrer les progrès immédiats<br><br>
+                    <em>Sur quel aspect spécifique souhaitez-vous travailler aujourd'hui ?</em>`;
+                }
+                
+                const defaultResponses = [
+                    "En tant que coach d'équipe, je vous recommande de commencer par une évaluation honnête de la situation actuelle. Quels sont les signes concrets des difficultés que vous rencontrez ?",
+                    "Pour améliorer la performance d'une équipe, il est essentiel de comprendre à la fois les dynamiques relationnelles et les processus de travail. Sur lequel souhaitez-vous vous concentrer ?",
+                    "Une équipe performante combine compétences techniques et intelligence émotionnelle. Où situez-vous votre équipe sur ce spectre ?",
+                    "Je remarque que vous n'avez pas encore spécifié la taille de votre équipe. Cette information m'aiderait à personnaliser mes recommandations."
+                ];
+                
+                return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+                
+            } catch (error) {
+                console.error("Erreur dans getCoachResponse:", error);
+                return "Je réfléchis à la meilleure façon de vous accompagner... En attendant, pourriez-vous préciser la situation de votre équipe ?";
+            }
+        }
+        
+        // ==================== GESTION DES MESSAGES ====================
+        async function processUserMessage() {
+            try {
+                const message = userInput.value.trim();
+                
+                if (message === '') {
+                    return;
+                }
+                
+                // Ajouter le message de l'utilisateur
+                addMessage(message, true);
+                userInput.value = '';
+                
+                // Simuler le temps de réponse du coach
+                showTypingIndicator();
+                
+                // Traiter la réponse
+                setTimeout(async () => {
+                    hideTypingIndicator();
+                    
+                    try {
+                        const response = await getCoachResponse(message);
+                        
+                        // Déterminer le type de réponse
+                        let responseType = 'normal';
+                        if (coachingContext.lastTopic === 'problème' || coachingContext.lastTopic === 'stress') {
+                            responseType = 'therapy';
+                        } else if (coachingContext.lastTopic === 'motivation' || coachingContext.lastTopic === 'communication') {
+                            responseType = 'coaching';
+                        } else if (coachingContext.lastTopic === 'teambuilding') {
+                            responseType = 'exercise';
+                        }
+                        
+                        addMessage(response, false, false, responseType);
+                        
+                    } catch (responseError) {
+                        console.error("Erreur dans la réponse:", responseError);
+                        addMessage("Je suis là pour vous accompagner dans le développement de votre équipe. Pouvez-vous décrire votre situation actuelle ?");
+                    }
+                    
+                }, 800 + Math.random() * 800);
+                
+            } catch (error) {
+                console.error("Erreur dans processUserMessage:", error);
+                addMessage("Je suis disponible pour vous aider. Comment va votre équipe aujourd'hui ?", false);
+            }
+        }
+        
+        // ==================== GESTION DU TABLEAU BLANC ====================
+        function startDrawing(e) {
+            isDrawing = true;
+            [lastX, lastY] = getCanvasCoordinates(e);
+            startX = lastX;
+            startY = lastY;
+            
+            if (currentTool === 'erase') {
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 20;
+            } else {
+                ctx.strokeStyle = currentColor;
+                ctx.lineWidth = currentTool === 'draw' ? 3 : 2;
+            }
+            
+            // Sauvegarder pour les formes temporaires
+            saveCanvas();
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const [x, y] = getCanvasCoordinates(e);
+            
+            ctx.beginPath();
+            
+            if (currentTool === 'draw' || currentTool === 'erase') {
+                // Dessin libre ou gomme
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                [lastX, lastY] = [x, y];
+            } else if (currentTool === 'line') {
+                // Redessiner la ligne depuis le point de départ
+                redrawCanvas();
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            } else if (currentTool === 'rectangle') {
+                // Redessiner le rectangle
+                redrawCanvas();
+                const width = x - startX;
+                const height = y - startY;
+                ctx.strokeRect(startX, startY, width, height);
+            } else if (currentTool === 'circle') {
+                // Redessiner le cercle
+                redrawCanvas();
+                const radius = Math.sqrt(Math.pow(x - startX, 2) + Math.pow(y - startY, 2));
+                ctx.beginPath();
+                ctx.arc(startX, startY, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+        
+        function stopDrawing() {
+            if (isDrawing) {
+                isDrawing = false;
+                ctx.beginPath();
+            }
+        }
+        
+        function getCanvasCoordinates(e) {
+            const rect = canvas.getBoundingClientRect();
+            let x, y;
+            
+            if (e.type.includes('touch')) {
+                x = e.touches[0].clientX - rect.left;
+                y = e.touches[0].clientY - rect.top;
+            } else {
+                x = e.clientX - rect.left;
+                y = e.clientY - rect.top;
+            }
+            
+            // Ajuster pour le zoom du canvas
+            x = x * (canvas.width / rect.width);
+            y = y * (canvas.height / rect.height);
+            
+            return [x, y];
+        }
+        
+        // Redessiner le canvas (pour les formes temporaires)
+        let savedCanvas = null;
+        
+        function saveCanvas() {
+            savedCanvas = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        }
+        
+        function redrawCanvas() {
+            if (savedCanvas) {
+                ctx.putImageData(savedCanvas, 0, 0);
+            }
+        }
+        
+        // Mettre à jour les sélecteurs de couleur
+        function updateColorPickers() {
+            colorPickers.forEach(picker => {
+                if (picker.getAttribute('data-color') === currentColor) {
+                    picker.classList.add('active');
+                } else {
+                    picker.classList.remove('active');
+                }
+            });
+            
+            ctx.strokeStyle = currentColor;
+            ctx.fillStyle = currentColor;
+        }
+        
+        // ==================== ÉVÉNEMENTS ====================
+        // Événements pour le chatbot
+        sendButton.addEventListener('click', processUserMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                processUserMessage();
+            }
+        });
+        
+        // Actions rapides
+        quickActions.forEach(action => {
+            action.addEventListener('click', () => {
+                const question = action.getAttribute('data-question');
+                userInput.value = question;
+                processUserMessage();
+            });
+        });
+        
+        // Événements pour le dessin
+        canvas.addEventListener('mousedown', (e) => {
+            startDrawing(e);
+        });
+        
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        
+        // Support tactile
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startDrawing(e);
+        });
+        
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            draw(e);
+        });
+        
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            stopDrawing();
+        });
+        
+        // Outils de dessin
+        drawingTools.forEach(tool => {
+            tool.addEventListener('click', () => {
+                drawingTools.forEach(t => t.classList.remove('active'));
+                tool.classList.add('active');
+                currentTool = tool.getAttribute('data-tool');
+                
+                // Mettre à jour le statut
+                const toolNames = {
+                    'draw': 'Dessin libre',
+                    'line': 'Ligne',
+                    'rectangle': 'Rectangle',
+                    'circle': 'Cercle',
+                    'erase': 'Gomme'
+                };
+                
+                drawingStatus.textContent = `Mode: ${toolNames[currentTool]} • Tableau d'équipe collaboratif`;
+            });
+        });
+        
+        // Sélecteurs de couleur
+        colorPickers.forEach(picker => {
+            picker.addEventListener('click', () => {
+                currentColor = picker.getAttribute('data-color');
+                updateColorPickers();
+                
+                // Mettre à jour le statut
+                const colorNames = {
+                    '#2d5b8c': 'Bleu équipe',
+                    '#1a936f': 'Vert croissance',
+                    '#8a2387': 'Violet créativité',
+                    '#f27121': 'Orange énergie',
+                    '#333333': 'Noir',
+                    '#ff6b6b': 'Rouge attention'
+                };
+                
+                drawingStatus.textContent = `Couleur: ${colorNames[currentColor]} • Tableau d'équipe collaboratif`;
+            });
+        });
+        
+        // Effacer le canvas
+        clearButton.addEventListener('click', () => {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            addMessage("Le tableau a été effacé. Prêt pour de nouvelles idées d'équipe !", false);
+        });
+        
+        // ==================== DÉMARRAGE ====================
+        window.onload = () => {
+            try {
+                initCanvas();
+                
+                // Mettre à jour le statut
+                document.querySelector('.chatbot-status span').textContent = 'En ligne • Mode: Coaching d\'équipe & Développement';
+                
+                setTimeout(() => {
+                    addMessage("Le tableau blanc collaboratif est initialisé. Utilisez-le pour visualiser vos plans d'équipe, organigrammes ou exercices !", false, false, 'exercise');
+                    
+                    // Proposer des exemples de coaching
+                    setTimeout(() => {
+                        showTypingIndicator();
+                        setTimeout(() => {
+                            hideTypingIndicator();
+                            addMessage("Je suis spécialisé dans l'accompagnement des équipes. Pour commencer, vous pouvez me décrire :<br>" +
+                                      "• La taille et la composition de votre équipe<br>" +
+                                      "• Les défis relationnels ou organisationnels<br>" +
+                                      "• Les objectifs de développement que vous visez<br>" +
+                                      "• Tout autre aspect que vous souhaitez améliorer", false, false, 'coaching');
+                        }, 1000);
+                    }, 1500);
+                }, 1000);
+                
+                console.log("Coach d'équipe démarré!");
+                
+            } catch (error) {
+                console.error("Erreur au démarrage:", error);
+                addMessage("L'application démarre... Prêt à vous accompagner dans le développement de votre équipe !", false);
+            }
+        };
+        // ==================== SYSTÈME DE SCRAPING SANS SERVEUR ====================
+// Ajoutez cette section après les autres fonctions dans le script
+
+// Fonction pour exporter les données de la conversation
+function exportConversation() {
+    try {
+        const messages = document.querySelectorAll('.message');
+        let conversationData = [];
+        
+        messages.forEach(msg => {
+            const isUser = msg.classList.contains('user');
+            const content = msg.querySelector('.message-content');
+            const time = msg.querySelector('.message-time');
+            
+            if (content && time) {
+                let text = content.textContent;
+                
+                // Nettoyer le texte
+                text = text.replace(/CONSEIL COACHING/g, '')
+                          .replace(/PSYCHOLOGIE ÉQUIPE/g, '')
+                          .replace(/EXERCICE PRATIQUE/g, '')
+                          .trim();
+                
+                conversationData.push({
+                    type: isUser ? 'user' : 'bot',
+                    content: text,
+                    time: time.textContent,
+                    rawHTML: content.innerHTML
+                });
+            }
+        });
+        
+        // Ajouter les métadonnées de coaching
+        const metadata = {
+            exportDate: new Date().toISOString(),
+            userName: coachingContext.userName || 'Non spécifié',
+            teamSize: coachingContext.teamSize || 0,
+            teamMood: coachingContext.teamMood,
+            teamIssues: coachingContext.teamIssues,
+            sessionDuration: Math.round((new Date() - coachingContext.sessionStartTime) / 60000),
+            totalMessages: conversationData.length
+        };
+        
+        const exportData = {
+            metadata: metadata,
+            conversation: conversationData,
+            coachingKnowledge: coachingKnowledge
+        };
+        
+        return exportData;
+    } catch (error) {
+        console.error("Erreur d'exportation:", error);
+        return null;
+    }
+}
+
+// Fonction pour exporter le contenu du tableau blanc
+function exportWhiteboard() {
+    try {
+        // Capturer le canvas en base64
+        const imageData = canvas.toDataURL('image/png');
+        
+        // Obtenir les paramètres de dessin actuels
+        const whiteboardState = {
+            exportDate: new Date().toISOString(),
+            tool: currentTool,
+            color: currentColor,
+            dimensions: {
+                width: canvas.width,
+                height: canvas.height
+            },
+            imageData: imageData
+        };
+        
+        return whiteboardState;
+    } catch (error) {
+        console.error("Erreur d'exportation du tableau blanc:", error);
+        return null;
+    }
+}
+
+// Fonction pour générer un rapport complet
+function generateCompleteReport() {
+    try {
+        const conversation = exportConversation();
+        const whiteboard = exportWhiteboard();
+        
+        if (!conversation || !whiteboard) {
+            return null;
+        }
+        
+        const report = {
+            reportId: 'coaching_' + Date.now(),
+            generatedAt: new Date().toISOString(),
+            coachingSession: conversation,
+            whiteboardContent: whiteboard,
+            summary: {
+                totalMessages: conversation.conversation.length,
+                userMessages: conversation.conversation.filter(msg => msg.type === 'user').length,
+                botMessages: conversation.conversation.filter(msg => msg.type === 'bot').length,
+                issuesIdentified: conversation.metadata.teamIssues.length,
+                sessionDurationMinutes: conversation.metadata.sessionDuration
+            }
+        };
+        
+        return report;
+    } catch (error) {
+        console.error("Erreur génération rapport:", error);
+        return null;
+    }
+}
+
+// Fonctions d'exportation vers différents formats
+function exportToJSON() {
+    const report = generateCompleteReport();
+    if (!report) {
+        alert("Impossible de générer le rapport");
+        return;
+    }
+    
+    const jsonString = JSON.stringify(report, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `coaching_report_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    addMessage("Rapport JSON exporté avec succès !", false);
+}
+
+function exportToCSV() {
+    const conversation = exportConversation();
+    if (!conversation) {
+        alert("Impossible d'exporter les données");
+        return;
+    }
+    
+    let csvContent = "Type,Heure,Contenu\n";
+    
+    conversation.conversation.forEach(msg => {
+        const content = msg.content.replace(/"/g, '""');
+        csvContent += `${msg.type},${msg.time},"${content}"\n`;
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `coaching_conversation_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    addMessage("Conversation exportée en CSV !", false);
+}
+
+function exportWhiteboardImage() {
+    try {
+        const link = document.createElement('a');
+        link.download = `whiteboard_${new Date().toISOString().split('T')[0]}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        
+        addMessage("Tableau blanc exporté en image !", false);
+    } catch (error) {
+        console.error("Erreur export image:", error);
+        addMessage("Erreur lors de l'exportation de l'image", false);
+    }
+}
+
+// Analyse avancée des données
+function analyzeConversationData() {
+    try {
+        const conversation = exportConversation();
+        if (!conversation) return null;
+        
+        const userMessages = conversation.conversation.filter(msg => msg.type === 'user');
+        const botMessages = conversation.conversation.filter(msg => msg.type === 'bot');
+        
+        // Compter les mots
+        let totalWords = 0;
+        let userWords = 0;
+        let botWords = 0;
+        
+        conversation.conversation.forEach(msg => {
+            const wordCount = msg.content.split(/\s+/).length;
+            totalWords += wordCount;
+            
+            if (msg.type === 'user') {
+                userWords += wordCount;
+            } else {
+                botWords += wordCount;
+            }
+        });
+        
+        // Détecter les sujets abordés
+        const topics = {
+            conflict: 0,
+            motivation: 0,
+            communication: 0,
+            stress: 0,
+            teambuilding: 0,
+            evaluation: 0
+        };
+        
+        const topicKeywords = {
+            conflict: ['conflit', 'tension', 'désaccord', 'problème relationnel'],
+            motivation: ['motivation', 'démotivé', 'engagement', 'enthousiasme'],
+            communication: ['communication', 'écoute', 'parler', 'message', 'malentendu'],
+            stress: ['stress', 'pression', 'burnout', 'fatigue', 'surcharge'],
+            teambuilding: ['team building', 'cohésion', 'exercice', 'activité', 'collaboration'],
+            evaluation: ['évaluation', 'diagnostic', 'état', 'santé', 'rapport']
+        };
+        
+        userMessages.forEach(msg => {
+            const text = msg.content.toLowerCase();
+            for (const topic in topicKeywords) {
+                if (topicKeywords[topic].some(keyword => text.includes(keyword))) {
+                    topics[topic]++;
+                }
+            }
+        });
+        
+        // Trouver le sujet principal
+        let mainTopic = '';
+        let maxCount = 0;
+        for (const topic in topics) {
+            if (topics[topic] > maxCount) {
+                maxCount = topics[topic];
+                mainTopic = topic;
+            }
+        }
+        
+        const analysis = {
+            statistics: {
+                totalMessages: conversation.conversation.length,
+                userMessages: userMessages.length,
+                botMessages: botMessages.length,
+                totalWords: totalWords,
+                averageWordsPerMessage: Math.round(totalWords / conversation.conversation.length),
+                userWords: userWords,
+                botWords: botWords,
+                sessionDurationMinutes: conversation.metadata.sessionDuration
+            },
+            topics: topics,
+            mainTopic: mainTopic,
+            teamProfile: {
+                size: conversation.metadata.teamSize,
+                mood: conversation.metadata.teamMood,
+                issues: conversation.metadata.teamIssues
+            }
+        };
+        
+        return analysis;
+    } catch (error) {
+        console.error("Erreur analyse:", error);
+        return null;
+    }
+}
+
+// Afficher l'analyse dans le chat
+function displayAnalysis() {
+    const analysis = analyzeConversationData();
+    if (!analysis) {
+        addMessage("Impossible d'analyser les données de la conversation.", false);
+        return;
+    }
+    
+    let analysisHTML = `<div class="system-message" style="margin: 10px 0; padding: 10px;">
+        <strong>📈 Analyse de la session de coaching</strong>
+    </div>
+    <strong>Statistiques :</strong><br>
+    • Messages totaux : ${analysis.statistics.totalMessages}<br>
+    • Vos messages : ${analysis.statistics.userMessages}<br>
+    • Mes réponses : ${analysis.statistics.botMessages}<br>
+    • Mots échangés : ${analysis.statistics.totalWords}<br>
+    • Durée : ${analysis.statistics.sessionDurationMinutes} minutes<br><br>
+    
+    <strong>Sujets principaux :</strong><br>`;
+    
+    const topicNames = {
+        conflict: 'Conflits',
+        motivation: 'Motivation',
+        communication: 'Communication',
+        stress: 'Stress',
+        teambuilding: 'Team Building',
+        evaluation: 'Évaluation'
+    };
+    
+    for (const topic in analysis.topics) {
+        if (analysis.topics[topic] > 0) {
+            analysisHTML += `• ${topicNames[topic] || topic} : ${analysis.topics[topic]} mentions<br>`;
+        }
+    }
+    
+    analysisHTML += `<br><strong>Sujet dominant :</strong> ${topicNames[analysis.mainTopic] || analysis.mainTopic}<br><br>
+    <strong>Profil d'équipe :</strong><br>
+    • Taille : ${analysis.teamProfile.size || 'Non spécifiée'}<br>
+    • Humeur : ${analysis.teamProfile.mood}<br>
+    • Problèmes identifiés : ${analysis.teamProfile.issues.length}<br><br>
+    <em>Utilisez les fonctions d'exportation pour sauvegarder ces données.</em>`;
+    
+    addMessage(analysisHTML, false);
+}
+
+// Ajouter des boutons d'exportation dans l'interface
+function addExportButtons() {
+    // Créer un conteneur pour les boutons d'exportation
+    const exportContainer = document.createElement('div');
+    exportContainer.className = 'quick-actions';
+    exportContainer.style.backgroundColor = '#f0f8ff';
+    exportContainer.style.borderTop = '1px solid #d0e0ff';
+    
+    const exportButtons = [
+        { text: '📊 Analyse Session', onClick: displayAnalysis, color: '#2d5b8c' },
+        { text: '💾 Exporter JSON', onClick: exportToJSON, color: '#1a936f' },
+        { text: '📄 Exporter CSV', onClick: exportToCSV, color: '#8a2387' },
+        { text: '🖼️ Tableau Blanc', onClick: exportWhiteboardImage, color: '#f27121' },
+        { text: '📋 Rapport Complet', onClick: () => {
+            const report = generateCompleteReport();
+            if (report) {
+                // Afficher un aperçu
+                addMessage(`Rapport généré ! ${report.summary.totalMessages} messages analysés. Utilisez l'export JSON pour sauvegarder.`, false);
+            }
+        }, color: '#333333' }
+    ];
+    
+    exportButtons.forEach(btn => {
+        const button = document.createElement('div');
+        button.className = 'quick-action';
+        button.textContent = btn.text;
+        button.style.backgroundColor = btn.color;
+        button.style.color = 'white';
+        button.style.borderColor = btn.color;
+        button.addEventListener('click', btn.onClick);
+        exportContainer.appendChild(button);
+    });
+    
+    // Insérer après le header du chatbot
+    const chatbotHeader = document.querySelector('.chatbot-container .chatbot-header');
+    chatbotHeader.parentNode.insertBefore(exportContainer, chatbotHeader.nextSibling);
+}
+
+// Sauvegarde automatique dans localStorage
+function autoSave() {
+    try {
+        const conversation = exportConversation();
+        if (conversation && conversation.conversation.length > 0) {
+            const whiteboard = exportWhiteboard();
+            
+            const saveData = {
+                conversation: conversation,
+                whiteboard: whiteboard,
+                timestamp: new Date().toISOString(),
+                coachingContext: coachingContext
+            };
+            
+            localStorage.setItem('coachingSessionBackup', JSON.stringify(saveData));
+            console.log("Session sauvegardée automatiquement");
+        }
+    } catch (error) {
+        console.error("Erreur sauvegarde auto:", error);
+    }
+}
+
+// Restaurer depuis localStorage
+function restoreFromBackup() {
+    try {
+        const savedData = localStorage.getItem('coachingSessionBackup');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            
+            // Restaurer le contexte
+            if (data.coachingContext) {
+                coachingContext = data.coachingContext;
+            }
+            
+            addMessage("Session précédente restaurée depuis la sauvegarde automatique.", false);
+            
+            // Charger le tableau blanc si disponible
+            if (data.whiteboard && data.whiteboard.imageData) {
+                const img = new Image();
+                img.onload = function() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = data.whiteboard.imageData;
+            }
+            
+            return true;
+        }
+    } catch (error) {
+        console.error("Erreur restauration:", error);
+    }
+    return false;
+}
+
+// Ajouter cette fonction au démarrage
+window.addEventListener('beforeunload', function(e) {
+    autoSave();
+});
+
+// ==================== MODIFICATION DU DÉMARRAGE ====================
+// Modifiez la partie onload pour inclure le scraping
+
+window.onload = () => {
+    try {
+        initCanvas();
+        
+        // Essayer de restaurer la session précédente
+        const restored = restoreFromBackup();
+        
+        // Ajouter les boutons d'exportation
+        setTimeout(() => {
+            addExportButtons();
+        }, 500);
+        
+        // Mettre à jour le statut
+        document.querySelector('.chatbot-status span').textContent = 
+            'En ligne • Mode: Coaching d\'équipe & Développement • Scraping activé';
+        
+        setTimeout(() => {
+            addMessage("Le tableau blanc collaboratif est initialisé. Utilisez-le pour visualiser vos plans d'équipe, organigrammes ou exercices !", false, false, 'exercise');
+            
+            if (!restored) {
+                addMessage("💡 <strong>Nouvelle fonctionnalité :</strong> Vous pouvez maintenant exporter toute la session (conversation + tableau blanc) en JSON, CSV ou image !", false);
+            }
+            
+            // Proposer des exemples de coaching
+            setTimeout(() => {
+                showTypingIndicator();
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    addMessage("Je suis spécialisé dans l'accompagnement des équipes. Pour commencer, vous pouvez me décrire :<br>" +
+                              "• La taille et la composition de votre équipe<br>" +
+                              "• Les défis relationnels ou organisationnels<br>" +
+                              "• Les objectifs de développement que vous visez<br>" +
+                              "• Tout autre aspect que vous souhaitez améliorer", false, false, 'coaching');
+                }, 1000);
+            }, 1500);
+        }, 1000);
+        
+        // Sauvegarde automatique toutes les 2 minutes
+        setInterval(autoSave, 120000);
+        
+        console.log("Coach d'équipe avec scraping démarré!");
+        
+    } catch (error) {
+        console.error("Erreur au démarrage:", error);
+        addMessage("L'application démarre... Prêt à vous accompagner dans le développement de votre équipe !", false);
+    }
+};
+    </script>
+</body>
+</html>

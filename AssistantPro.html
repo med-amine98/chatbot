@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuronix - Assistant Professionnel & Productivité</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --pro-color: #f97316; /* Orange vif – couleur dédiée à l’agent Pro */
+            --success-color: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2d1b69 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(249, 115, 22, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            animation: pulseBackground 20s infinite alternate;
+        }
+
+        @keyframes pulseBackground { 0% { opacity: 0.3; } 100% { opacity: 0.6; } }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .header {
+            text-align: center;
+            padding: 60px 30px 40px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(249, 115, 22, 0.8));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: repeating-conic-gradient(from 30deg, transparent 0%, rgba(255,255,255,0.05) 10%, transparent 20%);
+            animation: rotate 25s linear infinite;
+        }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.2rem;
+            backdrop-filter: blur(10px);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 15px 35px rgba(249, 115, 22, 0.3); }
+            to { box-shadow: 0 15px 45px rgba(249, 115, 22, 0.6); }
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.6rem;
+            background: linear-gradient(to right, #fff, #fed7aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .chat-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            min-height: 650px;
+        }
+
+        .chat-header {
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .agent-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .agent-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.3), rgba(249, 115, 22, 0.6));
+            color: #f97316;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 3px solid rgba(249, 115, 22, 0.4);
+            animation: pulseRing 3s infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.5); }
+            70% { box-shadow: 0 0 0 15px rgba(249, 115, 22, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+        }
+
+        .agent-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.6rem;
+        }
+
+        .agent-status {
+            display: flex;
+            align-items: center;
+         
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success-color);
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-3px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 18px 24px;
+            border-radius: 24px;
+            line-height: 1.6;
+            animation: messageAppear 0.5s ease-out;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-bottom-right-radius: 6px;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-left: 5px solid var(--pro-color);
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 25px 30px;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 18px 24px;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--pro-color);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3);
+        }
+
+        .chat-input::placeholder { color: rgba(255,255,255,0.5); }
+
+        .send-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pro-color), #ea580c);
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 8px 25px rgba(249, 115, 22, 0.5);
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .quick-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: rgba(249, 115, 22, 0.3);
+            border-color: var(--pro-color);
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-briefcase"></i>
+        </div>
+        <h1>Assistant Professionnel & Productivité</h1>
+        <p class="subtitle">Votre coach exécutif IA : gestion du temps, prise de décision, leadership, organisation, emails, réunions, objectifs OKR, productivité maximale</p>
+    </div>
+
+    <div class="chat-wrapper">
+        <div class="chat-header">
+            <div class="agent-info">
+                <div class="agent-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div>
+                    <div class="agent-title">Assistant Professionnel Pro</div>
+                    <div class="agent-status">
+                        <div class="status-dot"></div>
+                        En ligne • Ultra-productif
+                    </div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i> Retour aux agents
+            </button>
+        </div>
+
+        <div class="chat-messages" id="messages">
+            <div class="message ai">
+                Bonjour ! Je suis votre <strong>Assistant Professionnel & Productivité</strong>.<br><br>
+                Je vous aide à :
+                <ul style="margin: 15px 0; padding-left: 20px;">
+                    <li>Gérer votre temps et prioriser vos tâches</li>
+                    <li>Rédiger des emails professionnels percutants</li>
+                    <li>Préparer des réunions et compte-rendus</li>
+                    <li>Définir et suivre des objectifs OKR / SMART</li>
+                    <li>Améliorer votre leadership et prise de décision</li>
+                    <li>Créer des plannings et to-do lists intelligents</li>
+                    <li>Booster votre productivité quotidienne</li>
+                </ul>
+                Comment puis-je vous rendre plus efficace aujourd’hui ?
+                <div class="quick-actions" id="quick-actions"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <input type="text" class="chat-input" id="userInput" placeholder="Votre message… (Entrée pour envoyer)" autocomplete="off">
+                <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quickActions = [
+        "Rédige-moi un email professionnel",
+        "Aide-moi à prioriser mes tâches",
+        "Créer un planning hebdomadaire",
+        "Définir des objectifs OKR",
+        "Préparer une réunion importante",
+        "Conseils de productivité",
+        "Rédiger un compte-rendu",
+        "Techniques de prise de décision"
+    ];
+
+    const quickContainer = document.getElementById('quick-actions');
+    quickActions.forEach(text => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-btn';
+        btn.textContent = text;
+        btn.onclick = () => {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        };
+        quickContainer.appendChild(btn);
+    });
+
+    const messagesDiv = document.getElementById('messages');
+    const input = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // Réponses simulées plus intelligentes pour cet agent
+    const responses = [
+        "Voici une structure d’email professionnel très efficace : Objet clair + Contexte + Objectif + Actions demandées + Deadline + Ton poli. Voulez-vous que je vous rédige un exemple concret ?",
+        "Utilisez la matrice Eisenhower pour prioriser : Urgent/Important – Urgent/Pas important – Pas urgent/Important – Ni l’un ni l’autre. Envoyez-moi votre to-do list, je vous aide à la classer.",
+        "Pour booster votre productivité, appliquez la règle des 2 minutes : si une tâche prend moins de 2 minutes, faites-la immédiatement. Et la technique Pomodoro (25 min travail / 5 min pause).",
+        "Un bon objectif OKR se compose d’un Objectif qualitatif ambitieux + 3-5 Key Results mesurables. Donnez-moi votre objectif annuel, je vous aide à le transformer en OKR.",
+        "Pour une réunion productive : ordre du jour envoyé 48h avant, timing strict, prise de décision à la fin, compte-rendu dans les 24h. Je peux vous générer un template.",
+        "La méthode GTD (Getting Things Done) recommande : Capturer → Clarifier → Organiser → Réfléchir → Exécuter. Où en êtes-vous bloqué ?"
+    ];
+
+    function addMessage(text, sender = 'ai') {
+        const msg = document.createElement('div');
+        msg.className = `message ${sender}`;
+        msg.innerHTML = text + `<span class="message-time">${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>`;
+        messagesDiv.appendChild(msg);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        input.value = '';
+
+        // Simulation de réflexion
+        const typing = document.createElement('div');
+        typing.className = 'message ai';
+        typing.innerHTML = `<em>Assistant Pro tape...</em>`;
+        messagesDiv.appendChild(typing);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        setTimeout(() => {
+            typing.remove();
+            const response = responses[Math.floor(Math.random() * responses.length)];
+            addMessage(response, 'ai');
+        }, 1200 + Math.random() * 1500);
+    }
+
+    sendBtn.onclick = sendMessage;
+    input.addEventListener('keypress', e => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    // Focus automatique
+    input.focus();
+</script>
+
+</body>
+</html>

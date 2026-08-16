@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuronix IaaS - Plateforme Multi-Agents IA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --free-color: #10b981;
+            --pro-color: #3b82f6;
+            --business-color: #8b5cf6;
+            --enterprise-color: #f59e0b;
+            --rh-color: #10b981;
+            --dev-color: #3b82f6;
+            --marketing-color: #f59e0b;
+            --coach-color: #8b5cf6;
+            --finance-color: #06b6d4;
+            --designer-color: #ec4899;
+            --pro-agent-color: #6366f1;
+            --success-color: #22c55e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2d1b69 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulseBackground 20s infinite alternate;
+        }
+
+        @keyframes pulseBackground {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.6; }
+        }
+
+        /* Navigation IaaS */
+        .iaas-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 50px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            font-size: 2rem;
+            animation: glow 2s infinite alternate;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Container principal */
+        .iaas-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1400px;
+            margin: 100px auto 50px;
+        }
+
+        /* Section Plan Actuel avec badges IaaS */
+        .current-plan-section {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 30px;
+            animation: float 6s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .plan-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .plan-badge {
+            padding: 6px 15px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .plan-badge.free {
+            background: linear-gradient(135deg, var(--free-color), #059669);
+        }
+
+        .plan-badge.pro {
+            background: linear-gradient(135deg, var(--pro-color), #1d4ed8);
+        }
+
+        .plan-badge.business {
+            background: linear-gradient(135deg, var(--business-color), #7c3aed);
+        }
+
+        .plan-badge.enterprise {
+            background: linear-gradient(135deg, var(--enterprise-color), #d97706);
+        }
+
+        .plan-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .stat-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+
+        .stat-progress {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-bar.free { background: var(--free-color); }
+        .progress-bar.pro { background: var(--pro-color); }
+        .progress-bar.business { background: var(--business-color); }
+        .progress-bar.enterprise { background: var(--enterprise-color); }
+
+        /* Badge de plan requis sur les cartes */
+        .plan-required-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .plan-required-badge.free {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--free-color);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .plan-required-badge.pro {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--pro-color);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .plan-required-badge.business {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--business-color);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .plan-required-badge.enterprise {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--enterprise-color);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Section Principale */
+        .main-container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 30px 30px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(139, 92, 246, 0.8));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-conic-gradient(from 30deg, transparent 0%, rgba(255,255,255,0.05) 10%, transparent 20%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .logo {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3); }
+            to { box-shadow: 0 10px 40px rgba(99, 102, 241, 0.5); }
+        }
+
+        .header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+            line-height: 1.5;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Écran de sélection d'agent avec badges IaaS */
+        .agents-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            padding: 40px 30px;
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        .agent-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 30px 25px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .agent-card.locked {
+            opacity: 0.6;
+            filter: grayscale(0.3);
+        }
+
+        .agent-card.locked::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            z-index: 1;
+        }
+
+        .agent-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .agent-card.rh::before { background: var(--rh-color); }
+        .agent-card.dev::before { background: var(--dev-color); }
+        .agent-card.marketing::before { background: var(--marketing-color); }
+        .agent-card.coach::before { background: var(--coach-color); }
+        .agent-card.finance::before { background: var(--finance-color); }
+        .agent-card.designer::before { background: var(--designer-color); }
+        .agent-card.pro::before { background: var(--pro-agent-color); }
+
+        .agent-card:hover:not(.locked) {
+            transform: translateY(-10px) scale(1.02) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .agent-card:active:not(.locked) {
+            transform: translateY(-5px) scale(1.01);
+        }
+
+        .agent-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .agent-card:hover:not(.locked) .agent-icon {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .agent-card.rh .agent-icon {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.4));
+            color: var(--rh-color);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .agent-card.dev .agent-icon {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.4));
+            color: var(--dev-color);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .agent-card.marketing .agent-icon {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.4));
+            color: var(--marketing-color);
+            border: 2px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .agent-card.coach .agent-icon {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.4));
+            color: var(--coach-color);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .agent-card.finance .agent-icon {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(6, 182, 212, 0.4));
+            color: var(--finance-color);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .agent-card.designer .agent-icon {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(236, 72, 153, 0.4));
+            color: var(--designer-color);
+            border: 2px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .agent-card.pro .agent-icon {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.4));
+            color: var(--pro-agent-color);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .agent-card h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .agent-card p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .agent-features {
+            text-align: left;
+            margin-top: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .agent-feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .agent-card:hover:not(.locked) .agent-feature {
+            transform: translateX(5px);
+        }
+
+        .agent-feature i {
+            margin-right: 10px;
+            font-size: 0.8rem;
+            transition: transform 0.2s ease;
+        }
+
+        .agent-card:hover:not(.locked) .agent-feature i {
+            transform: scale(1.2);
+        }
+
+        .agent-card.rh .agent-feature i { color: var(--rh-color); }
+        .agent-card.dev .agent-feature i { color: var(--dev-color); }
+        .agent-card.marketing .agent-feature i { color: var(--marketing-color); }
+        .agent-card.coach .agent-feature i { color: var(--coach-color); }
+        .agent-card.finance .agent-feature i { color: var(--finance-color); }
+        .agent-card.designer .agent-feature i { color: var(--designer-color); }
+        .agent-card.pro .agent-feature i { color: var(--pro-agent-color); }
+
+        .select-agent-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .select-agent-btn.locked {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            cursor: not-allowed;
+        }
+
+        .select-agent-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .select-agent-btn:hover:not(.locked)::before {
+            left: 100%;
+        }
+
+        .agent-card.rh .select-agent-btn:hover:not(.locked) {
+            background: var(--rh-color);
+            border-color: var(--rh-color);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .agent-card.dev .select-agent-btn:hover:not(.locked) {
+            background: var(--dev-color);
+            border-color: var(--dev-color);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .agent-card.marketing .select-agent-btn:hover:not(.locked) {
+            background: var(--marketing-color);
+            border-color: var(--marketing-color);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .agent-card.coach .select-agent-btn:hover:not(.locked) {
+            background: var(--coach-color);
+            border-color: var(--coach-color);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .agent-card.finance .select-agent-btn:hover:not(.locked) {
+            background: var(--finance-color);
+            border-color: var(--finance-color);
+            box-shadow: 0 5px 15px rgba(6, 182, 212, 0.4);
+        }
+
+        .agent-card.designer .select-agent-btn:hover:not(.locked) {
+            background: var(--designer-color);
+            border-color: var(--designer-color);
+            box-shadow: 0 5px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        .agent-card.pro .select-agent-btn:hover:not(.locked) {
+            background: var(--pro-agent-color);
+            border-color: var(--pro-agent-color);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Animation des cartes */
+        .agent-card {
+            animation: cardAppear 0.6s ease-out forwards;
+            animation-delay: calc(var(--card-index) * 0.1s);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes cardAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Upgrade */
+        .upgrade-section {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .upgrade-section h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .upgrade-section p {
+            color: #cbd5e1;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Modal d'upgrade */
+        .upgrade-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: modalAppear 0.3s ease-out;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .agents-selection {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            .iaas-navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .iaas-container {
+                margin-top: 150px;
+            }
+
+            .plan-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .plan-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .agents-selection {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .logo {
+                width: 80px;
+                height: 80px;
+                font-size: 2.4rem;
+            }
+
+            .agent-card {
+                padding: 20px 15px;
+            }
+
+            .upgrade-section {
+                padding: 30px 20px;
+            }
+
+            .upgrade-section h2 {
+                font-size: 1.5rem;
+            }
+
+            .modal-content {
+                padding: 25px;
+                margin: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .plan-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 12px;
+            }
+
+            .current-plan-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation IaaS -->
+    <nav class="iaas-navbar">
+        <a href="index.html" class="nav-logo">
+            <i class="fas fa-brain nav-logo-icon"></i>
+            <span>NEURONIX IaaS</span>
+        </a>
+        
+        <div class="nav-links">
+            <a href="index.html">Accueil</a>
+            <a href="tarifs.html">Tarifs</a>
+            <a href="#agents">Agents</a>
+            <a href="login.html">Connexion</a>
+            <a href="signup.html" class="cta-button">Inscription Gratuite</a>
+        </div>
+    </nav>
+
+    <!-- Container principal -->
+    <div class="iaas-container">
+        
+        <!-- Section Plan Actuel avec cohérence IaaS -->
+        <section class="current-plan-section">
+            <div class="plan-header">
+                <h2>Votre Plan Actuel</h2>
+                <div class="plan-badge" id="currentPlanBadge">Business</div>
+            </div>
+            
+            <div class="plan-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="availableAgents">7/7</div>
+                    <div class="stat-label">Agents Débloqués</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar business" style="width: 100%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="monthlyRequests">20K</div>
+                    <div class="stat-label">Requêtes/mois</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar business" style="width: 65%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="planPrice">€79</div>
+                    <div class="stat-label">Par mois</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar business" style="width: 100%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="renewalDays">15</div>
+                    <div class="stat-label">Jours restants</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar business" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section Principale avec agents IaaS -->
+        <div class="main-container">
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h1>Neuronix Multi-Agents Pro</h1>
+                <p>Choisissez votre assistant IA spécialisé selon vos besoins professionnels et personnels</p>
+            </div>
+            
+            <div class="agents-selection" id="agents">
+                <!-- Agent RH - Plan Free -->
+                <div class="agent-card rh" data-required-plan="free">
+                    <div class="plan-required-badge free">Gratuit</div>
+                    <div class="agent-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Assistant RH</h3>
+                    <p>Gestion des talents, recrutement, questions employés, conformité légale</p>
+                    
+                    <div class="agent-features">
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Rédaction d'offres d'emploi</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Analyse de CV et profils</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Conseils en droit du travail</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Gestion des entretiens</span>
+                        </div>
+                    </div>
+                    
+                    <a href="AssistantRH.html" class="select-agent-btn">
+                        <i class="fas fa-comments"></i> Parler avec l'Assistant RH
+                    </a>
+                </div>
+                
+                <!-- Agent Développeur - Plan Free -->
+                <div class="agent-card dev" data-required-plan="free">
+                    <div class="plan-required-badge free">Gratuit</div>
+                    <div class="agent-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3>Assistant Développeur</h3>
+                    <p>Code, débogage, architecture, conseils techniques, meilleures pratiques</p>
+                    
+                    <div class="agent-features">
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Génération et optimisation de code</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Débogage et résolution d'erreurs</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Conseils d'architecture</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Documentation technique</span>
+                        </div>
+                    </div>
+                    
+                    <a href="AssistantDev.html" class="select-agent-btn">
+                        <i class="fas fa-comments"></i> Parler avec l'Assistant Dev
+                    </a>
+                </div>
+                
+                <!-- Agent Marketing - Plan Pro -->
+                <div class="agent-card marketing" data-required-plan="pro">
+                    <div class="plan-required-badge pro">Pro requis</div>
+                    <div class="agent-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Assistant Marketing</h3>
+                    <p>Stratégie, contenus, analyses, campagnes, médias sociaux, SEO</p>
+                    
+                    <div class="agent-features">
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Création de contenu et copywriting</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Stratégies de médias sociaux</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Analyse de marché et concurrence</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Planification de campagnes</span>
+                        </div>
+                    </div>
+                    
+                    <a href="AssistantMarketing.html" class="select-agent-btn">
+                        <i class="fas fa-comments"></i> Parler avec l'Assistant Marketing
+                    </a>
+                </div>
+                
+                <!-- Agent Coach de Vie - Plan Business -->
+                <div class="agent-card coach" data-required-plan="business">
+                    <div class="plan-required-badge business">Business</div>
+                    <div class="agent-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3>Coach de Vie & Bien-être</h3>
+                    <p>Développement personnel, gestion du stress, motivation, équilibre vie pro/perso</p>
+                    
+                    <div class="agent-features">
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Techniques de gestion du stress</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Objectifs personnels et professionnels</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Amélioration de la confiance en soi</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Équilibre travail-vie personnelle</span>
+                        </div>
+                    </div>
+                    
+                    <a href="chatbot.html" class="select-agent-btn">
+                        <i class="fas fa-comments"></i> Parler avec le Coach de Vie
+                    </a>
+                </div>
+                
+                <!-- Agent Finance - Plan Business -->
+                <div class="agent-card finance" data-required-plan="business">
+                    <div class="plan-required-badge business">Business</div>
+                    <div class="agent-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>Assistant Financier</h3>
+                    <p>Budget, investissements, épargne, analyse financière, conseils économiques</p>
+                    
+                    <div class="agent-features">
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Gestion de budget personnel</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Conseils d'investissement</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Planification financière</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Analyse de risques</span>
+                        </div>
+                    </div>
+                    
+                    <a href="AssistantFinancier.html" class="select-agent-btn">
+                        <i class="fas fa-comments"></i> Parler avec l'Assistant Financier
+                    </a>
+                </div>
+                
+                <!-- Agent Designer - Plan Business -->
+                <div class="agent-card designer" data-required-plan="business">
+                    <div class="plan-required-badge business">Business</div>
+                    <div class="agent-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3>Assistant Designer</h3>
+                    <p>Création graphique, conseils design, palette couleurs, inspiration, création visuelle</p>
+                    
+                    <div class="agent-features">
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Conseils créatifs et inspiration</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Palettes de couleurs harmonieuses</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Création de logos et identité visuelle</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Zone de dessin interactive intégrée</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Typographie et composition</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>UI/UX design et prototypage</span>
+                        </div>
+                    </div>
+                    
+                    <a href="AssistantDesign.html" class="select-agent-btn">
+                        <i class="fas fa-comments"></i> Parler avec l'Assistant Designer
+                    </a>
+                </div>
+                
+                <!-- Professionnel & Productivité - Plan Free -->
+                <div class="agent-card pro" data-required-plan="free">
+                    <div class="plan-required-badge free">Gratuit</div>
+                    <div class="agent-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3>Assistant Professionnel & Productivité</h3>
+                    <p>Gestion du temps, emails pro, leadership, objectifs OKR, organisation, prise de décision</p>
+        
+                    <div class="agent-features">
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Emails & communication pro</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Priorisation & matrice Eisenhower</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Objectifs OKR / SMART</span>
+                        </div>
+                        <div class="agent-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Préparation de réunions</span>
+                        </div>
+                    </div>
+                    
+                    <a href="AssistantPro.html" class="select-agent-btn">
+                        <i class="fas fa-comments"></i> Parler avec l'Assistant Pro
+                    </a>
+                </div>
+                <!-- Sécretaire - Plan Free -->
+                <div class="agent-card pro" data-required-plan="free">
+                <div class="plan-required-badge free">Gratuit</div>
+                <div class="agent-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h3>Secrétaire Virtuelle Professionnelle</h3>
+                <p>Gestion complète des emails, prise de rendez-vous, organisation administrative, automatisation des tâches quotidiennes</p>
+
+                <div class="agent-features">
+                    <div class="agent-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Gestion complète des emails</span>
+                    </div>
+                    <div class="agent-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Planification de rendez-vous</span>
+                    </div>
+                    <div class="agent-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Automatisation des tâches administratives</span>
+                    </div>
+                    <div class="agent-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Réponses et suivis automatisés</span>
+                    </div>
+                    <div class="agent-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Organisation de réunions</span>
+                    </div>
+                    <div class="agent-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Gestion des agendas et calendriers</span>
+                    </div>
+                </div>
+    
+                <a href="secretaire.html" class="select-agent-btn">
+                    <i class="fas fa-robot"></i> Activer la Secrétaire Virtuelle
+                </a>
+            </div>
+
+
+
+            </div>
+        </div>
+        
+        <!-- Section Upgrade cohérente avec pricing.html -->
+        <section class="upgrade-section">
+            <h2>Passez au niveau supérieur avec Neuronix IaaS</h2>
+            <p>Débloquez des fonctionnalités avancées, plus d'agents et une puissance illimitée avec nos plans professionnels</p>
+            
+            <div style="display: flex; gap: 20px; justify-content: center; margin-top: 40px; flex-wrap: wrap;">
+                <a href="tarifs.html" class="cta-button">
+                    <i class="fas fa-crown"></i> Voir tous les plans
+                </a>
+                <button class="cta-button" style="background: linear-gradient(135deg, var(--business-color), #7c3aed);" onclick="upgradeToBusiness()">
+                    <i class="fas fa-rocket"></i> Passer à Business
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal d'upgrade IaaS -->
+    <div class="upgrade-modal" id="upgradeModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">Mettre à niveau votre plan</h2>
+            <p style="margin-bottom: 30px; color: #cbd5e1;">
+                Pour accéder à cet agent, vous devez passer au plan <span id="requiredPlanText" style="font-weight: 600;">Business</span>.
+            </p>
+            
+            <div style="background: rgba(99, 102, 241, 0.1); padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+                <h4 style="margin-bottom: 10px;" id="modalPlanTitle">Plan Business recommandé :</h4>
+                <p id="modalPlanFeatures">• Tous les agents IA (7+)</p>
+                <p>• 20,000 requêtes/mois</p>
+                <p>• Support prioritaire 24/7</p>
+                <p>• Export des conversations</p>
+                <div style="margin-top: 15px; font-size: 1.5rem; font-weight: bold;" id="modalPlanPrice">€79/mois</div>
+            </div>
+            
+            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                <button class="cta-button" onclick="closeUpgradeModal()" style="background: rgba(255, 255, 255, 0.1);">
+                    Plus tard
+                </button>
+                <button class="cta-button" onclick="redirectToPricing()">
+                    <i class="fas fa-crown"></i> Voir tous les plans
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration IaaS cohérente avec pricing.html
+        const iaasPlans = {
+            free: {
+                name: "Gratuit",
+                price: 0,
+                maxAgents: 3,
+                monthlyRequests: 100,
+                accessibleAgents: ['rh', 'dev', 'pro'],
+                features: ['3 agents de base', '100 requêtes/mois', 'Support par email'],
+                badgeClass: 'free',
+                color: 'var(--free-color)'
+            },
+            pro: {
+                name: "Professionnel",
+                price: 29,
+                maxAgents: 4,
+                monthlyRequests: 5000,
+                accessibleAgents: ['rh', 'dev', 'marketing', 'pro'],
+                features: ['4 agents spécialisés', '5,000 requêtes/mois', 'Support prioritaire', 'Export limité'],
+                badgeClass: 'pro',
+                color: 'var(--pro-color)'
+            },
+            business: {
+                name: "Business",
+                price: 79,
+                maxAgents: 7,
+                monthlyRequests: 20000,
+                accessibleAgents: ['rh', 'dev', 'marketing', 'coach', 'finance', 'designer', 'pro'],
+                features: ['Tous les agents (7+)', '20,000 requêtes/mois', 'Support 24/7', 'Export complet', 'API accès'],
+                badgeClass: 'business',
+                color: 'var(--business-color)'
+            },
+            enterprise: {
+                name: "Enterprise",
+                price: null,
+                maxAgents: null,
+                monthlyRequests: null,
+                accessibleAgents: ['all'],
+                features: ['Agents personnalisés', 'Requêtes illimitées', 'Support dédié', 'Déploiement sur site'],
+                badgeClass: 'enterprise',
+                color: 'var(--enterprise-color)'
+            }
+        };
+
+        // État utilisateur (simulé - à remplacer par vos données réelles)
+        let userState = {
+            currentPlan: 'business', // free, pro, business, enterprise
+            usedRequests: 13000,
+            totalRequests: 20000,
+            renewalDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
+            accessibleAgents: iaasPlans.business.accessibleAgents
+        };
+
+        // Initialiser l'interface IaaS
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeIaaSInterface();
+            setupAgentCards();
+            setupCardAnimations();
+            setupCardHoverEffects();
+            
+            // Animation de la navbar au scroll
+            window.addEventListener('scroll', function() {
+                const navbar = document.querySelector('.iaas-navbar');
+                if (window.scrollY > 50) {
+                    navbar.style.background = 'rgba(15, 23, 42, 0.98)';
+                    navbar.style.backdropFilter = 'blur(30px)';
+                } else {
+                    navbar.style.background = 'rgba(15, 23, 42, 0.95)';
+                    navbar.style.backdropFilter = 'blur(20px)';
+                }
+            });
+        });
+
+        // Initialiser l'interface IaaS
+        function initializeIaaSInterface() {
+            const currentPlan = iaasPlans[userState.currentPlan];
+            
+            // Mettre à jour le badge du plan
+            const planBadge = document.getElementById('currentPlanBadge');
+            planBadge.textContent = currentPlan.name;
+            planBadge.className = `plan-badge ${currentPlan.badgeClass}`;
+            
+            // Mettre à jour les statistiques
+            document.getElementById('availableAgents').textContent = 
+                `${userState.accessibleAgents.length}/${currentPlan.maxAgents || '∞'}`;
+            
+            document.getElementById('monthlyRequests').textContent = 
+                currentPlan.monthlyRequests ? 
+                `${(currentPlan.monthlyRequests / 1000).toFixed(0)}K` : 
+                '∞';
+            
+            document.getElementById('planPrice').textContent = 
+                currentPlan.price === null ? 'Sur mesure' : `€${currentPlan.price}`;
+            
+            // Calculer les jours restants
+            const renewalDays = Math.ceil((userState.renewalDate - Date.now()) / (1000 * 60 * 60 * 24));
+            document.getElementById('renewalDays').textContent = renewalDays;
+            
+            // Calculer le pourcentage de requêtes utilisées
+            if (currentPlan.monthlyRequests) {
+                const requestPercentage = (userState.usedRequests / currentPlan.monthlyRequests) * 100;
+                document.querySelector('.stat-card:nth-child(2) .progress-bar').style.width = 
+                    `${Math.min(requestPercentage, 100)}%`;
+            }
+            
+            // Calculer le pourcentage de jours restants
+            const renewalPercentage = (renewalDays / 30) * 100;
+            document.querySelector('.stat-card:nth-child(4) .progress-bar').style.width = 
+                `${renewalPercentage}%`;
+        }
+
+        // Configurer les cartes d'agents selon le plan
+        function setupAgentCards() {
+            const agentCards = document.querySelectorAll('.agent-card');
+            const currentPlan = userState.currentPlan;
+            
+            // Déterminer l'ordre des plans pour la comparaison
+            const planOrder = ['free', 'pro', 'business', 'enterprise'];
+            const currentPlanIndex = planOrder.indexOf(currentPlan);
+            
+            agentCards.forEach(card => {
+                const requiredPlan = card.getAttribute('data-required-plan');
+                const requiredPlanIndex = planOrder.indexOf(requiredPlan);
+                
+                // Si le plan requis est supérieur au plan actuel, verrouiller la carte
+                if (requiredPlanIndex > currentPlanIndex) {
+                    card.classList.add('locked');
+                    
+                    // Modifier le bouton pour demander une mise à niveau
+                    const button = card.querySelector('.select-agent-btn');
+                    button.classList.add('locked');
+                    button.innerHTML = `<i class="fas fa-lock"></i> Plan ${iaasPlans[requiredPlan].name} requis`;
+                    button.href = '#';
+                    button.onclick = (e) => {
+                        e.preventDefault();
+                        showUpgradeModal(requiredPlan);
+                    };
+                }
+            });
+        }
+
+        // Afficher le modal d'upgrade
+        function showUpgradeModal(requiredPlan) {
+            const plan = iaasPlans[requiredPlan];
+            const modal = document.getElementById('upgradeModal');
+            
+            document.getElementById('requiredPlanText').textContent = plan.name;
+            document.getElementById('requiredPlanText').style.color = plan.color;
+            
+            document.getElementById('modalPlanTitle').textContent = `Plan ${plan.name} recommandé :`;
+            document.getElementById('modalPlanFeatures').textContent = plan.features[0];
+            document.getElementById('modalPlanPrice').textContent = 
+                plan.price === null ? 'Sur mesure' : `€${plan.price}/mois`;
+            
+            modal.style.display = 'flex';
+        }
+
+        // Fermer le modal d'upgrade
+        function closeUpgradeModal() {
+            document.getElementById('upgradeModal').style.display = 'none';
+        }
+
+        // Rediriger vers la page de tarification
+        function redirectToPricing() {
+            window.location.href = 'pricing.html';
+        }
+
+        // Mettre à niveau vers Business
+        function upgradeToBusiness() {
+            // Simulation de mise à niveau
+            userState.currentPlan = 'business';
+            userState.accessibleAgents = iaasPlans.business.accessibleAgents;
+            
+            initializeIaaSInterface();
+            setupAgentCards();
+            
+            // Afficher un message de confirmation
+            alert('Félicitations ! Vous avez été mis à niveau vers le plan Business. Tous les agents sont maintenant débloqués !');
+            
+            // Rafraîchir l'affichage des cartes
+            const agentCards = document.querySelectorAll('.agent-card');
+            agentCards.forEach(card => {
+                card.classList.remove('locked');
+                const button = card.querySelector('.select-agent-btn');
+                button.classList.remove('locked');
+                
+                // Rétablir les boutons originaux
+                const agentType = card.classList[1];
+                const originalLinks = {
+                    'rh': 'AssistantRH.html',
+                    'dev': 'AssistantDev.html',
+                    'marketing': 'AssistantMarketing.html',
+                    'coach': 'chatbot.html',
+                    'finance': 'AssistantFinancier.html',
+                    'designer': 'AssistantDesign.html',
+                    'pro': 'AssistantPro.html'
+                };
+                
+                if (originalLinks[agentType]) {
+                    button.href = originalLinks[agentType];
+                    button.innerHTML = `<i class="fas fa-comments"></i> Parler avec l'Assistant`;
+                }
+            });
+        }
+
+        // Animation des cartes
+        function setupCardAnimations() {
+            const agentCards = document.querySelectorAll('.agent-card');
+            agentCards.forEach((card, index) => {
+                card.style.setProperty('--card-index', index);
+                card.style.animation = 'cardAppear 0.6s ease-out forwards';
+            });
+        }
+
+        // Effet de survol sur les cartes
+        function setupCardHoverEffects() {
+            const cards = document.querySelectorAll('.agent-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    if (!this.classList.contains('locked')) {
+                        this.style.zIndex = '10';
+                    }
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.zIndex = '1';
+                });
+            });
+        }
+
+        // Gestion des clics sur les cartes
+        document.querySelectorAll('.agent-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (this.classList.contains('locked')) {
+                    e.preventDefault();
+                    const requiredPlan = this.getAttribute('data-required-plan');
+                    showUpgradeModal(requiredPlan);
+                }
+            });
+        });
+
+        // Animation du badge de plan
+        const planBadge = document.querySelector('.plan-badge');
+        if (planBadge) {
+            setInterval(() => {
+                planBadge.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    planBadge.style.transform = 'scale(1)';
+                }, 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant RH Intelligent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #0052cc, #0086e6);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            display: flex;
+            gap: 20px;
+        }
+
+        .chatbot-container {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .drawing-container {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(to right, #0052cc, #0086e6);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .drawing-header {
+            background: linear-gradient(to right, #36d1dc, #5b86e5);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chatbot-header h1, .drawing-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .chatbot-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.4;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            word-wrap: break-word;
+        }
+
+        .bot .message-content {
+            background-color: white;
+            border-bottom-left-radius: 5px;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .user .message-content {
+            background: linear-gradient(to right, #0052cc, #0086e6);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .user .message-time {
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background-color: white;
+            display: flex;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #user-input:focus {
+            border-color: #0086e6;
+        }
+
+        #send-button {
+            background: linear-gradient(to right, #0052cc, #0086e6);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-left: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 134, 230, 0.4);
+        }
+
+        .quick-actions {
+            display: flex;
+            padding: 10px 20px;
+            background-color: #f5f5f5;
+            overflow-x: auto;
+            gap: 10px;
+        }
+
+        .quick-action {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .quick-action:hover {
+            background-color: #e8f4ff;
+            border-color: #0086e6;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #bbb;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingAnimation {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        .message-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+        }
+
+        .bot .message-icon {
+            background: linear-gradient(to right, #0052cc, #0086e6);
+            color: white;
+        }
+
+        .user .message-icon {
+            background-color: #e0e0e0;
+            color: #666;
+        }
+
+        /* Zone de dessin */
+        .drawing-area {
+            flex: 1;
+            position: relative;
+            background-color: white;
+        }
+
+        #drawing-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .drawing-tools {
+            display: flex;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-top: 1px solid #e0e0e0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .drawing-tool {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .drawing-tool.active {
+            background-color: #36d1dc;
+            color: white;
+            border-color: #36d1dc;
+        }
+
+        .drawing-tool:hover:not(.active) {
+            background-color: #f0f0f0;
+        }
+
+        .color-picker {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            cursor: pointer;
+        }
+
+        .color-picker.active {
+            border-color: #333;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .clear-button {
+            padding: 8px 15px;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .clear-button:hover {
+            background-color: #ff5252;
+        }
+
+        .drawing-info {
+            padding: 10px 20px;
+            background-color: #f9f9f9;
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .knowledge-category {
+            padding: 5px 10px;
+            background-color: #e8f4fd;
+            border-radius: 5px;
+            margin: 3px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .system-message {
+            background-color: #f0f0f0;
+            border-left: 4px solid #0052cc;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .bot-command {
+            color: #0086e6;
+            font-weight: bold;
+        }
+
+        .drawing-preview {
+            max-width: 200px;
+            max-height: 150px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(to right, #0052cc, #0086e6);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .rh-badge {
+            background: linear-gradient(to right, #10b981, #34d399);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            margin-left: 5px;
+        }
+
+        .rh-template {
+            background-color: #f8fbff;
+            border: 1px solid #d1e7ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .rh-template h4 {
+            color: #0052cc;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rh-template ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        .rh-template li {
+            margin-bottom: 5px;
+        }
+
+        .web-results {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .web-results h5 {
+            color: #0052cc;
+            margin: 15px 0 10px 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .source-badge {
+            background-color: #e8f4fd;
+            color: #0052cc;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                max-height: 95vh;
+            }
+            
+            .chatbot-container, .drawing-container {
+                height: 50vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .drawing-tools {
+                justify-content: center;
+            }
+            
+            .quick-actions {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Partie Chatbot RH -->
+        <div class="chatbot-container">
+            <div class="chatbot-header">
+                <div>
+                    <h1><i class="fas fa-users"></i> Assistant RH Intelligent</h1>
+                    <div class="chatbot-status">
+                        <div class="status-indicator"></div>
+                        <span id="status-text">En ligne • Mode RH Pro</span>
+                    </div>
+                </div>
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i> Retour aux agents
+                </button>
+                <div>
+                    <i class="fas fa-brain" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action" data-question="Bonjour">👋 Bonjour</div>
+                <div class="quick-action" data-question="Modèle lettre motivation">📄 Lettre motivation</div>
+                <div class="quick-action" data-question="Contrat de travail CDI">📝 Modèle contrat</div>
+                <div class="quick-action" data-question="Calcul congés payés">🏖️ Calcul congés</div>
+                <div class="quick-action" data-question="Recherche droit du travail">⚖️ Recherche web</div>
+                <div class="quick-action" data-question="Convention collective">📚 Convention collective</div>
+                <div class="quick-action" data-question="Questions entretien recrutement">🎤 Questions entretien</div>
+                <div class="quick-action" data-question="Dessiner un organigramme">📊 Organigramme</div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="message-content">
+                        <strong>Bonjour ! Je suis votre Assistant RH Intelligent <span class="ai-badge">SCRAPING ACTIVÉ</span></strong><br><br>
+                        Je peux vous aider avec :<br>
+                        • 📄 <strong>Rédaction de documents RH</strong> (contrats, lettres, politiques)<br>
+                        • ⚖️ <strong>Recherche web en direct</strong> (droit du travail, actualités)<br>
+                        • 🎤 <strong>Préparation aux entretiens</strong> et évaluation<br>
+                        • 🏖️ <strong>Calcul des congés</strong> et absences<br>
+                        • 📊 <strong>Création d'organigrammes</strong><br>
+                        • 🔍 <strong>Recherche Wikipedia & actualités</strong> en temps réel<br><br>
+                        Comment puis-je vous aider aujourd'hui ?
+                    </div>
+                    <div class="message-time" id="initial-time"></div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="chat-input-container">
+                <input type="text" id="user-input" placeholder="Posez votre question RH ou demandez une recherche web..." autocomplete="off">
+                <button id="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Partie Dessin adaptée RH -->
+        <div class="drawing-container">
+            <div class="drawing-header">
+                <div>
+                    <h1><i class="fas fa-project-diagram"></i> Zone RH - Organigrammes & Processus</h1>
+                    <div style="font-size: 0.9rem; margin-top: 5px;">
+                        Créez des organigrammes, processus RH ou diagrammes
+                    </div>
+                </div>
+                <div>
+                    <i class="fas fa-sitemap" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+            
+            <div class="drawing-info">
+                <span id="drawing-status">Mode: Organigramme • Cliquez pour ajouter des postes</span>
+            </div>
+            
+            <div class="drawing-area">
+                <canvas id="drawing-canvas"></canvas>
+            </div>
+            
+            <div class="drawing-tools">
+                <div class="color-options">
+                    <div class="color-picker active" style="background-color: #0052cc;" data-color="#0052cc"></div>
+                    <div class="color-picker" style="background-color: #10b981;" data-color="#10b981"></div>
+                    <div class="color-picker" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                    <div class="color-picker" style="background-color: #8b5cf6;" data-color="#8b5cf6"></div>
+                    <div class="color-picker" style="background-color: #ec4899;" data-color="#ec4899"></div>
+                </div>
+                
+                <div class="drawing-tool active" data-tool="org-chart">
+                    <i class="fas fa-sitemap"></i> Organigramme
+                </div>
+                <div class="drawing-tool" data-tool="process">
+                    <i class="fas fa-project-diagram"></i> Processus
+                </div>
+                <div class="drawing-tool" data-tool="rectangle">
+                    <i class="fas fa-square"></i> Poste
+                </div>
+                <div class="drawing-tool" data-tool="line">
+                    <i class="fas fa-link"></i> Lien hiérarchique
+                </div>
+                <div class="drawing-tool" data-tool="text">
+                    <i class="fas fa-font"></i> Texte
+                </div>
+                
+                <div style="margin-left: auto;">
+                    <button class="clear-button" id="clear-canvas">
+                        <i class="fas fa-trash"></i> Effacer
+                    </button>
+                    <button class="drawing-tool" id="save-template" style="background-color: #10b981; color: white; margin-left: 10px;">
+                        <i class="fas fa-save"></i> Sauvegarder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FONCTIONS DE SCRAPING DIRECT ====================
+        
+        // 1. WIKIPÉDIA DIRECT (sans proxy)
+        async function searchWikipediaDirect(query) {
+            try {
+                const url = `https://fr.wikipedia.org/w/api.php?action=query&format=json&list=search&srsearch=${encodeURIComponent(query)}&srlimit=5&origin=*`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.query && data.query.search && data.query.search.length > 0) {
+                    // Prendre les 3 premiers résultats
+                    const results = data.query.search.slice(0, 3);
+                    const formattedResults = [];
+                    
+                    for (const result of results) {
+                        // Récupérer l'extrait
+                        const pageUrl = `https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=true&explaintext=true&pageids=${result.pageid}&format=json&origin=*`;
+                        const pageResponse = await fetch(pageUrl);
+                        const pageData = await pageResponse.json();
+                        
+                        const pageContent = pageData.query.pages[result.pageid];
+                        
+                        if (pageContent && pageContent.extract) {
+                            formattedResults.push({
+                                title: result.title,
+                                extract: pageContent.extract.substring(0, 300) + '...',
+                                snippet: result.snippet,
+                                url: `https://fr.wikipedia.org/wiki/${encodeURIComponent(result.title.replace(/ /g, '_'))}`,
+                                source: 'Wikipedia',
+                                icon: 'fab fa-wikipedia-w'
+                            });
+                        }
+                    }
+                    
+                    return formattedResults;
+                }
+                return [];
+            } catch (error) {
+                console.error('Erreur Wikipedia:', error);
+                return [];
+            }
+        }
+        
+        // 2. DUCKDUCKGO INSTANT ANSWERS
+        async function searchDuckDuckGo(query) {
+            try {
+                const url = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.AbstractText) {
+                    return {
+                        title: data.Heading || query,
+                        extract: data.AbstractText.substring(0, 400) + '...',
+                        url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
+                        source: 'DuckDuckGo',
+                        icon: 'fas fa-search'
+                    };
+                }
+                return null;
+            } catch (error) {
+                console.error('Erreur DuckDuckGo:', error);
+                return null;
+            }
+        }
+        
+        // 3. GOOGLE NEWS RSS
+        async function searchGoogleNews(query) {
+            try {
+                const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=fr&gl=FR&ceid=FR:fr`;
+                
+                const response = await fetch(rssUrl);
+                const text = await response.text();
+                
+                // Parser le XML simple
+                const items = [];
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(text, 'text/xml');
+                const itemNodes = xmlDoc.getElementsByTagName('item');
+                
+                for (let i = 0; i < Math.min(5, itemNodes.length); i++) {
+                    const item = itemNodes[i];
+                    const title = item.getElementsByTagName('title')[0]?.textContent || '';
+                    const description = item.getElementsByTagName('description')[0]?.textContent || '';
+                    const link = item.getElementsByTagName('link')[0]?.textContent || '';
+                    const pubDate = item.getElementsByTagName('pubDate')[0]?.textContent || '';
+                    
+                    items.push({
+                        title: title.replace(/<[^>]*>/g, ''),
+                        description: description.replace(/<[^>]*>/g, '').substring(0, 200),
+                        link: link,
+                        pubDate: pubDate,
+                        source: 'Actualités Google',
+                        icon: 'fab fa-google'
+                    });
+                }
+                
+                return items;
+            } catch (error) {
+                console.error('Erreur Google News:', error);
+                return [];
+            }
+        }
+        
+        // 4. RECHERCHE WEB COMPLÈTE
+        async function searchWebRH(query) {
+            showTypingIndicator();
+            
+            try {
+                // Recherches parallèles
+                const [wikiResults, newsResults, ddgResult] = await Promise.all([
+                    searchWikipediaDirect(query),
+                    searchGoogleNews(query),
+                    searchDuckDuckGo(query)
+                ]);
+                
+                hideTypingIndicator();
+                
+                // Formater les résultats
+                let html = `<div class="web-results">
+                    <h4><i class="fas fa-search"></i> Résultats de recherche pour "${query}"</h4>
+                    <p><small><i class="fas fa-clock"></i> Recherche effectuée à ${getCurrentTime()}</small></p>`;
+                
+                // Wikipedia results
+                if (wikiResults.length > 0) {
+                    html += `<h5><i class="fab fa-wikipedia-w"></i> Wikipédia</h5>`;
+                    wikiResults.forEach((result, index) => {
+                        html += `<div style="margin-bottom: 15px; padding: 12px; background: ${index % 2 === 0 ? '#f8f9fa' : '#fff'}; border-radius: 6px; border-left: 3px solid #4e54c8;">
+                            <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                                <strong style="flex-grow: 1;">${result.title}</strong>
+                                <span style="background: #e8f4fd; color: #4e54c8; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">Wikipedia</span>
+                            </div>
+                            <p style="margin: 8px 0; color: #555; line-height: 1.5;">${result.extract}</p>
+                            <a href="${result.url}" target="_blank" style="color: #4e54c8; text-decoration: none; font-size: 0.9em;">
+                                <i class="fas fa-external-link-alt"></i> Lire l'article complet
+                            </a>
+                        </div>`;
+                    });
+                }
+                
+                // News results
+                if (newsResults.length > 0) {
+                    html += `<h5><i class="fas fa-newspaper"></i> Actualités récentes</h5>`;
+                    newsResults.slice(0, 3).forEach((news, index) => {
+                        html += `<div style="margin-bottom: 12px; padding: 12px; background: ${index % 2 === 0 ? '#fff8e1' : '#fff'}; border-left: 3px solid #f59e0b; border-radius: 0 5px 5px 0;">
+                            <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                                <strong style="flex-grow: 1;">${news.title}</strong>
+                                <span style="background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">Actualité</span>
+                            </div>
+                            <p style="margin: 8px 0; color: #555; font-size: 0.9em; line-height: 1.4;">${news.description}</p>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                                <small style="color: #888;"><i class="far fa-calendar"></i> ${news.pubDate.substring(0, 25)}</small>
+                                <a href="${news.link}" target="_blank" style="color: #4e54c8; text-decoration: none; font-size: 0.9em;">
+                                    <i class="fas fa-external-link-alt"></i> Lire l'article
+                                </a>
+                            </div>
+                        </div>`;
+                    });
+                }
+                
+                // DuckDuckGo result
+                if (ddgResult) {
+                    html += `<h5><i class="fas fa-search"></i> Informations générales</h5>
+                    <div style="margin-bottom: 15px; padding: 12px; background: #f0f7ff; border-radius: 6px; border-left: 3px solid #0052cc;">
+                        <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                            <strong style="flex-grow: 1;">${ddgResult.title}</strong>
+                            <span style="background: #e3f2fd; color: #0052cc; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">DuckDuckGo</span>
+                        </div>
+                        <p style="margin: 8px 0; color: #555; line-height: 1.5;">${ddgResult.extract}</p>
+                        <a href="${ddgResult.url}" target="_blank" style="color: #0052cc; text-decoration: none; font-size: 0.9em;">
+                            <i class="fas fa-external-link-alt"></i> Voir plus d'informations
+                        </a>
+                    </div>`;
+                }
+                
+                if (wikiResults.length === 0 && newsResults.length === 0 && !ddgResult) {
+                    html += `<div style="text-align: center; padding: 20px; color: #666;">
+                        <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 10px;"></i><br>
+                        Aucun résultat trouvé pour cette recherche.
+                    </div>`;
+                }
+                
+                html += `<div style="margin-top: 20px; padding: 12px; background-color: #f8f9fa; border-radius: 6px; border-left: 3px solid #6c757d;">
+                    <p style="margin: 0; color: #666; font-size: 0.85em;">
+                        <i class="fas fa-info-circle"></i> Ces informations proviennent de sources publiques et sont fournies à titre informatif.
+                    </p>
+                </div></div>`;
+                
+                return html;
+                
+            } catch (error) {
+                hideTypingIndicator();
+                console.error('Erreur recherche web:', error);
+                return `<div style="color: #e74c3c; padding: 15px; background: #fde8e8; border-radius: 6px; border-left: 3px solid #e74c3c;">
+                    <i class="fas fa-exclamation-triangle"></i> Erreur lors de la recherche web. Veuillez réessayer plus tard.
+                </div>`;
+            }
+        }
+        
+        // ==================== INITIALISATION ====================
+        // Éléments DOM
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quickActions = document.querySelectorAll('.quick-action');
+        const statusText = document.getElementById('status-text');
+        
+        // Éléments pour le dessin
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const colorPickers = document.querySelectorAll('.color-picker');
+        const drawingTools = document.querySelectorAll('.drawing-tool');
+        const clearButton = document.getElementById('clear-canvas');
+        const drawingStatus = document.getElementById('drawing-status');
+        
+        // Variables pour le dessin
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentTool = 'org-chart';
+        let currentColor = '#0052cc';
+        let startX = 0;
+        let startY = 0;
+        
+        // Variables pour le chatbot RH
+        let conversationContext = {
+            userName: '',
+            companyName: '',
+            lastTopic: 'accueil',
+            documentType: null
+        };
+        
+        // Base de connaissances RH
+        const rhTemplates = {
+            "lettre motivation": {
+                title: "Modèle de Lettre de Motivation",
+                content: `[Nom Prénom]
+[Adresse]
+[Téléphone] • [Email]
+
+[Date]
+
+[Destinataire]
+[Fonction]
+[Entreprise]
+[Adresse de l'entreprise]
+
+Objet : Candidature pour le poste de [Intitulé du poste]
+
+Madame, Monsieur,
+
+Actuellement [situation actuelle], je me permets de vous adresser ma candidature pour le poste de [Intitulé du poste] que vous proposez.
+
+[Paragraphe personnalisé : lien entre votre expérience et le poste]
+
+Mon expérience en tant que [poste précédent] chez [entreprise précédente] m'a permis de développer des compétences en [compétence 1] et [compétence 2], directement transférables à ce poste.
+
+Je suis particulièrement intéressé(e) par [aspect spécifique de l'entreprise ou du poste].
+
+Convaincu(e) que mes compétences et ma motivation seront des atouts pour votre entreprise, je reste à votre disposition pour un entretien.
+
+Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+
+Signature`,
+                tips: "• Personnalisez chaque lettre • Mentionnez des réalisations concrètes • Adaptez au style de l'entreprise"
+            },
+            "contrat cdi": {
+                title: "Modèle de Contrat de Travail CDI",
+                content: `CONTRAT DE TRAVAIL À DURÉE INDÉTERMINÉE
+
+ENTRE LES SOUSSIGNÉS :
+
+[RAISON SOCIALE DE L'ENTREPRISE], dont le siège social est situé [ADRESSE], représentée par [NOM DU REPRÉSENTANT LÉGAL],
+ci-après dénommée "l'Employeur",
+
+ET
+
+[NOM, PRÉNOM DU SALARIÉ], né(e) le [DATE] à [LIEU], demeurant [ADRESSE DU SALARIÉ],
+ci-après dénommé(e) "le Salarié",
+
+IL A ÉTÉ CONVENU CE QUI SUIT :
+
+ARTICLE 1 - FONCTIONS
+Le Salarié est engagé en qualité de [INTITULÉ DU POSTE].
+Il exercera ses fonctions à [LIEU DE TRAVAIL].
+
+ARTICLE 2 - DATE D'EFFET
+Le présent contrat prend effet le [DATE DE DÉBUT].
+
+ARTICLE 3 - RÉMUNÉRATION
+Le salaire brut mensuel est fixé à [MONTANT] euros.
+Paiement le [JOUR] de chaque mois.
+
+ARTICLE 4 - DURÉE DU TRAVAIL
+La durée légale du travail est de 35 heures par semaine.
+Horaires de travail : [PRÉCISER LES HORAIRES].
+
+ARTICLE 5 - CONGÉS PAYÉS
+Le Salarié bénéficie de 2,5 jours ouvrables de congés payés par mois de travail effectif.
+
+ARTICLE 6 - PÉRIODE D'ESSAI
+Une période d'essai de [DURÉE] est prévue, renouvelable une fois.
+
+Fait à [LIEU], le [DATE]
+
+Signature de l'Employeur : _________________
+Signature du Salarié : _________________`,
+                tips: "• Vérifiez la conformité avec la convention collective • Mentionnez les avantages en nature • Précisez les modalités de télétravail si applicable"
+            },
+            "calcul congés": {
+                title: "Calculateur de Congés Payés",
+                content: `CALCUL DES CONGÉS PAYÉS
+
+Formule de base : 2,5 jours ouvrables par mois de travail effectif
+
+Exemple de calcul :
+- Période de référence : 1er juin N-1 au 31 mai N
+- Nombre de mois travaillés : 12 mois
+- Congés acquis : 12 × 2,5 = 30 jours ouvrables
+
+Pour convertir en jours ouvrés :
+• Semaine de 5 jours : 30 jours ouvrables = 25 jours ouvrés
+• Semaine de 6 jours : 30 jours ouvrables = 30 jours ouvrés
+
+Congés supplémentaires :
+• Ancienneté > 15 ans : + 2 jours
+• Convention collective : vérifier les dispositions spécifiques
+
+Date de prise des congés :
+• Période principale : 1er mai au 31 octobre
+• 1ère prise : accord entre employeur et salarié
+• 2ème prise : à la convenance du salarié`,
+                tips: "• Les jours fériés ne sont pas décomptés des congés • Le fractionnement est possible • Pensez aux reports éventuels"
+            }
+        };
+        
+        // Initialiser l'heure
+        document.getElementById('initial-time').textContent = getCurrentTime();
+        
+        // ==================== FONCTIONS UTILITAIRES ====================
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        function addMessage(content, isUser = false, isSystem = false) {
+            try {
+                const messageDiv = document.createElement('div');
+                
+                if (isSystem) {
+                    messageDiv.className = 'system-message';
+                    messageDiv.innerHTML = `<i class="fas fa-info-circle"></i> ${content}`;
+                    chatMessages.appendChild(messageDiv);
+                } else {
+                    messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+                    
+                    // Icône
+                    const iconDiv = document.createElement('div');
+                    iconDiv.className = 'message-icon';
+                    iconDiv.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-users"></i>';
+                    
+                    // Contenu
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'message-content';
+                    
+                    if (!isUser && typeof content === 'string' && content.includes('<')) {
+                        contentDiv.innerHTML = content;
+                    } else {
+                        contentDiv.textContent = content || "Message vide";
+                    }
+                    
+                    // Heure
+                    const timeDiv = document.createElement('div');
+                    timeDiv.className = 'message-time';
+                    timeDiv.textContent = getCurrentTime();
+                    
+                    messageDiv.appendChild(iconDiv);
+                    messageDiv.appendChild(contentDiv);
+                    messageDiv.appendChild(timeDiv);
+                    
+                    chatMessages.appendChild(messageDiv);
+                }
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return true;
+            } catch (error) {
+                console.error("Erreur addMessage:", error);
+                return false;
+            }
+        }
+        
+        function showTypingIndicator() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+        
+        // ==================== RÉPONSE RH ====================
+        async function getRHResponse(userMessage) {
+            try {
+                const message = userMessage.toLowerCase().trim();
+                
+                // Détecter si besoin de recherche web
+                const searchKeywords = [
+                    'recherche', 'cherche', 'trouve', 'wikipedia', 'actualité',
+                    'news', 'loi', 'code du travail', 'convention collective',
+                    'jurisprudence', 'droit français', 'service-public',
+                    'qu\'est-ce que', 'c\'est quoi', 'définition de',
+                    'informations sur', 'quelle est la loi'
+                ];
+                
+                const needsWebSearch = searchKeywords.some(keyword => message.includes(keyword)) || 
+                                     (message.includes('?') && message.split(' ').length > 5);
+                
+                if (needsWebSearch) {
+                    const searchResult = await searchWebRH(userMessage);
+                    return searchResult;
+                }
+                
+                // Salutations
+                if (message.includes('bonjour') || message.includes('salut')) {
+                    return `Bonjour ! Je suis votre assistant RH avec recherche web intégrée.<br><br>
+                    Je peux vous aider avec :<br>
+                    • Documents RH (lettres, contrats)<br>
+                    • Calculs (congés, salaires)<br>
+                    • Recherches web (droit, actualités)<br>
+                    • Création d'organigrammes<br><br>
+                    Que souhaitez-vous faire ?`;
+                }
+                
+                // Documents RH
+                if (message.includes('lettre') || message.includes('motivation')) {
+                    const template = rhTemplates['lettre motivation'];
+                    return formatTemplateResponse(template);
+                }
+                
+                if (message.includes('contrat') || message.includes('cdi')) {
+                    const template = rhTemplates['contrat cdi'];
+                    return formatTemplateResponse(template);
+                }
+                
+                // Calculs
+                if (message.includes('congé') || message.includes('vacance')) {
+                    const template = rhTemplates['calcul congés'];
+                    return formatTemplateResponse(template);
+                }
+                
+                if (message.includes('salaire') || message.includes('paie')) {
+                    return `Pour le calcul du salaire :<br><br>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 6px;">
+                        <h4><i class="fas fa-calculator"></i> Calculateur Salaire</h4>
+                        <p><strong>Formule approximative :</strong></p>
+                        <ul>
+                            <li>Salaire Net ≈ Salaire Brut × 0.78 (cadre)</li>
+                            <li>Salaire Net ≈ Salaire Brut × 0.77 (non-cadre)</li>
+                        </ul>
+                        <p><strong>Exemple :</strong> 3 000 € brut = environ 2 340 € net</p>
+                        <p><i>Note : Calcul approximatif. Le taux exact dépend de nombreux facteurs.</i></p>
+                    </div>`;
+                }
+                
+                // Organigrammes
+                if (message.includes('organigramme') || message.includes('structure')) {
+                    return `Je peux vous aider à créer un organigramme !<br><br>
+                    <div style="background: #f0f7ff; padding: 15px; border-radius: 6px; border-left: 3px solid #0052cc;">
+                        <h4><i class="fas fa-sitemap"></i> Création d'Organigramme</h4>
+                        <p><strong>Utilisez la zone de dessin à droite :</strong></p>
+                        <ul>
+                            <li>Créer des boîtes pour chaque poste</li>
+                            <li>Relier les postes avec des lignes</li>
+                            <li>Ajouter des couleurs par département</li>
+                            <li>Exporter votre organigramme</li>
+                        </ul>
+                    </div>`;
+                }
+                
+                // Capacités
+                if (message.includes('que sais-tu faire') || message.includes('aide')) {
+                    return `<strong>Mes spécialités RH :</strong><br><br>
+                    • 📄 Rédaction de documents RH<br>
+                    • ⚖️ Recherche web en direct<br>
+                    • 🎤 Préparation aux entretiens<br>
+                    • 🏖️ Calculs de congés et paie<br>
+                    • 📊 Création d'organigrammes<br><br>
+                    <strong>Recherche web disponible pour :</strong><br>
+                    • Actualités droit du travail<br>
+                    • Informations Wikipedia<br>
+                    • Articles de presse<br>
+                    • Conventions collectives<br><br>
+                    Essayez : "recherche droit du travail 2024"`;
+                }
+                
+                // Réponse par défaut
+                return `En tant qu'assistant RH, je peux vous aider avec des documents, des calculs, des recherches web ou des organigrammes. 
+                Dites-moi ce que vous souhaitez faire !`;
+                
+            } catch (error) {
+                console.error("Erreur getRHResponse:", error);
+                return "Je réfléchis à votre question... Essayez de reformuler ou demandez une recherche web.";
+            }
+        }
+        
+        function formatTemplateResponse(template) {
+            return `<div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin: 10px 0;">
+                <h4><i class="fas fa-file-alt"></i> ${template.title}</h4>
+                <div style="background: white; padding: 15px; border-radius: 5px; border: 1px solid #ddd; margin: 10px 0; font-family: monospace; white-space: pre-wrap; font-size: 0.9em;">
+${template.content}
+                </div>
+                <p><strong>Conseils :</strong><br>${template.tips}</p>
+            </div>`;
+        }
+        
+        // ==================== GESTION DES MESSAGES ====================
+        async function processUserMessage() {
+            try {
+                const message = userInput.value.trim();
+                
+                if (message === '') return;
+                
+                // Ajouter message utilisateur
+                addMessage(message, true);
+                userInput.value = '';
+                
+                // Réponse
+                showTypingIndicator();
+                
+                setTimeout(async () => {
+                    hideTypingIndicator();
+                    
+                    try {
+                        const response = await getRHResponse(message);
+                        addMessage(response);
+                    } catch (error) {
+                        console.error("Erreur réponse:", error);
+                        addMessage("Je rencontre des difficultés. Veuillez réessayer.");
+                    }
+                    
+                }, 800 + Math.random() * 800);
+                
+            } catch (error) {
+                console.error("Erreur processUserMessage:", error);
+                addMessage("Erreur de traitement. Réessayez.", false);
+            }
+        }
+        
+        // ==================== DESSIN ====================
+        function initCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            drawSampleOrgChart();
+        }
+        
+        function drawSampleOrgChart() {
+            const centerX = canvas.width / 2;
+            const topY = 80;
+            
+            // Postes
+            drawOrgChartBox(centerX, topY, "Directeur Général", "#0052cc");
+            drawOrgChartBox(centerX - 200, topY + 120, "Commercial", "#10b981");
+            drawOrgChartBox(centerX, topY + 120, "Technique", "#f59e0b");
+            drawOrgChartBox(centerX + 200, topY + 120, "RH", "#8b5cf6");
+            
+            // Liens
+            ctx.beginPath();
+            ctx.moveTo(centerX, topY + 50);
+            ctx.lineTo(centerX - 200, topY + 90);
+            ctx.moveTo(centerX, topY + 50);
+            ctx.lineTo(centerX, topY + 90);
+            ctx.moveTo(centerX, topY + 50);
+            ctx.lineTo(centerX + 200, topY + 90);
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+        
+        function drawOrgChartBox(x, y, text, color) {
+            const width = 150;
+            const height = 50;
+            
+            ctx.fillStyle = color + '20';
+            ctx.fillRect(x - width/2, y - height/2, width, height);
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x - width/2, y - height/2, width, height);
+            
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText(text, x, y);
+        }
+        
+        // Événements de dessin
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            if (currentTool === 'rectangle' || currentTool === 'org-chart') {
+                drawOrgChartBox(x, y, "Nouveau Poste", currentColor);
+            }
+        });
+        
+        // Outils de dessin
+        drawingTools.forEach(tool => {
+            tool.addEventListener('click', () => {
+                drawingTools.forEach(t => t.classList.remove('active'));
+                tool.classList.add('active');
+                currentTool = tool.getAttribute('data-tool');
+                
+                const toolNames = {
+                    'org-chart': 'Organigramme',
+                    'process': 'Processus',
+                    'rectangle': 'Poste',
+                    'line': 'Lien hiérarchique',
+                    'text': 'Texte'
+                };
+                
+                drawingStatus.textContent = `Mode: ${toolNames[currentTool]} • Cliquez pour ajouter`;
+            });
+        });
+        
+        // Couleurs
+        colorPickers.forEach(picker => {
+            picker.addEventListener('click', () => {
+                colorPickers.forEach(p => p.classList.remove('active'));
+                picker.classList.add('active');
+                currentColor = picker.getAttribute('data-color');
+            });
+        });
+        
+        // Effacer
+        clearButton.addEventListener('click', () => {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawSampleOrgChart();
+            addMessage("L'organigramme a été réinitialisé.", false);
+        });
+        
+        // ==================== ÉVÉNEMENTS ====================
+        sendButton.addEventListener('click', processUserMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processUserMessage();
+        });
+        
+        quickActions.forEach(action => {
+            action.addEventListener('click', () => {
+                userInput.value = action.getAttribute('data-question');
+                processUserMessage();
+            });
+        });
+        
+        // ==================== DÉMARRAGE ====================
+        window.onload = () => {
+            initCanvas();
+            statusText.textContent = "En ligne • Recherche web active";
+            
+            setTimeout(() => {
+                addMessage("Assistant RH prêt ! Essayez 'recherche droit du travail 2024' ou 'modèle lettre motivation'.", false);
+            }, 1000);
+        };
+        
+        // Redimensionnement
+        window.addEventListener('resize', initCanvas);
+    </script>
+</body>
+</html>

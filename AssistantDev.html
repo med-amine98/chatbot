@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Dev IA - Scraping Sans Serveur</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Cascadia Code', 'Consolas', monospace;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+            height: 95vh;
+        }
+
+        .chatbot-container {
+            flex: 1;
+            background-color: rgba(15, 23, 42, 0.97);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .tools-container {
+            flex: 1;
+            background-color: rgba(15, 23, 42, 0.97);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e40af;
+        }
+
+        .tools-header {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #047857;
+        }
+
+        .chatbot-header h1, .tools-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .chatbot-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #d1d5db;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #10b981;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message-content {
+            max-width: 85%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            position: relative;
+            line-height: 1.6;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            word-wrap: break-word;
+            font-size: 0.95rem;
+        }
+
+        .bot .message-content {
+            background-color: #1e293b;
+            border-bottom-left-radius: 5px;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+        }
+
+        .user .message-content {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .user .message-time {
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #334155;
+            background-color: #1e293b;
+            display: flex;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            transition: border-color 0.3s;
+        }
+
+        #user-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        #send-button {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            margin-left: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .quick-actions {
+            display: flex;
+            padding: 15px 20px;
+            background-color: #1e293b;
+            overflow-x: auto;
+            gap: 10px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .quick-action {
+            padding: 10px 15px;
+            background-color: #334155;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            color: #e2e8f0;
+        }
+
+        .quick-action:hover {
+            background-color: #475569;
+            transform: translateY(-2px);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+            background-color: #1e293b;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #60a5fa;
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingAnimation {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        .message-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .bot .message-icon {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        .user .message-icon {
+            background-color: #475569;
+            color: #e2e8f0;
+        }
+
+        /* Outils de développement */
+        .tools-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #0f172a;
+        }
+
+        .tool-section {
+            margin-bottom: 30px;
+        }
+
+        .tool-section h3 {
+            color: #60a5fa;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #334155;
+            font-size: 1.1rem;
+        }
+
+        .tool-card {
+            background-color: #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #334155;
+            transition: transform 0.2s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-2px);
+            border-color: #475569;
+        }
+
+        .tool-card h4 {
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tool-card p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .tool-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tool-button {
+            padding: 8px 15px;
+            background-color: #334155;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-button:hover {
+            background-color: #475569;
+        }
+
+        .tool-button.primary {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            border-color: #3b82f6;
+        }
+
+        .tool-button.success {
+            background: linear-gradient(to right, #10b981, #059669);
+            border-color: #10b981;
+        }
+
+        .tool-button.warning {
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            border-color: #f59e0b;
+        }
+
+        .code-block {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-family: 'Cascadia Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .code-block code {
+            color: #e2e8f0;
+        }
+
+        .scraping-result {
+            background-color: #1e293b;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #334155;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #0f172a;
+            border-radius: 6px;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .result-title {
+            color: #60a5fa;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-source {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            background-color: #334155;
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .result-content {
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin: 8px 0;
+        }
+
+        .result-link {
+            display: inline-block;
+            margin-top: 5px;
+            color: #34d399;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .result-link:hover {
+            text-decoration: underline;
+        }
+
+        .scraping-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .scraping-input {
+            flex: 1;
+            padding: 12px 15px;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .scraping-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .scraping-button {
+            padding: 12px 20px;
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .scraping-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .error-message {
+            color: #f87171;
+            background-color: rgba(248, 113, 113, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .success-message {
+            color: #34d399;
+            background-color: rgba(52, 211, 153, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .warning-message {
+            color: #f59e0b;
+            background-color: rgba(245, 158, 11, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .dev-badge {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 10px;
+            display: inline-block;
+        }
+
+        .scraping-badge {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .chatbot-container, .tools-container {
+                height: 50vh;
+                min-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 90%;
+            }
+            
+            .quick-actions {
+                padding: 10px;
+                gap: 8px;
+            }
+            
+            .quick-action {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .tool-actions {
+                justify-content: center;
+            }
+            
+            .scraping-form {
+                flex-direction: column;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(59, 130, 246, 0.3);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Assistant Développeur IA -->
+        <div class="chatbot-container">
+            <div class="chatbot-header">
+                <div>
+                    <h1><i class="fas fa-robot"></i> Assistant Développeur IA</h1>
+                    <div class="chatbot-status">
+                        <div class="status-indicator"></div>
+                        <span id="status-text">En ligne • Scraping Sans Serveur</span>
+                    </div>
+                </div>
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i> Retour aux agents
+                </button>
+                <div>
+                    <i class="fas fa-code" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action" data-command="scrape:tech news">🌐 Tech News</div>
+                <div class="quick-action" data-command="search:JavaScript API">🔍 Docs JavaScript</div>
+                <div class="quick-action" data-command="test:API endpoint">⚡ Tester API</div>
+                <div class="quick-action" data-command="debug:error solution">🐛 Debug Code</div>
+                <div class="quick-action" data-command="generate:HTML template">💡 Générer Code</div>
+                <div class="quick-action" data-command="scrape:github trends">📈 GitHub Trends</div>
+                <div class="quick-action" data-command="analyze:website seo">📊 Analyse SEO</div>
+                <div class="quick-action" data-command="convert:JSON to XML">🔄 Convertir Data</div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <strong>Assistant Développeur IA <span class="dev-badge">SCRAPING DIRECT</span></strong><br><br>
+                        Je peux vous aider avec :<br>
+                        • 🌐 <strong>Scraping web sans serveur</strong> (via APIs publiques)<br>
+                        • 🔍 <strong>Recherche documentation</strong> (MDN, Stack Overflow, etc.)<br>
+                        • ⚡ <strong>Test d'APIs REST</strong> (sans proxy CORS)<br>
+                        • 🐛 <strong>Débogage & solutions</strong> d'erreurs courantes<br>
+                        • 💡 <strong>Génération de code</strong> HTML/CSS/JS<br>
+                        • 📊 <strong>Analyse de sites web</strong> (SEO, performance)<br><br>
+                        <em>Exemple : "scrape:https://example.com" ou "recherche Fetch API"</em>
+                    </div>
+                    <div class="message-time" id="initial-time"></div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="chat-input-container">
+                <input type="text" id="user-input" placeholder="Entrez une commande, une URL à scraper ou une question technique..." autocomplete="off">
+                <button id="send-button">
+                    <i class="fas fa-terminal"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Outils de Développement -->
+        <div class="tools-container">
+            <div class="tools-header">
+                <div>
+                    <h1><i class="fas fa-tools"></i> Outils Développeur</h1>
+                    <div style="font-size: 0.9rem; margin-top: 5px; color: #d1fae5;">
+                        Scraping, APIs, Code & Analyse - 100% côté client
+                    </div>
+                </div>
+                <div>
+                    <i class="fas fa-wrench" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+            
+            <div class="tools-content" id="tools-content">
+                <!-- Section Scraping -->
+                <div class="tool-section">
+                    <h3><i class="fas fa-globe"></i> Scraping Web Sans Serveur</h3>
+                    
+                    <div class="tool-card">
+                        <h4><i class="fas fa-search"></i> Scraper un Site Web</h4>
+                        <p>Analysez n'importe quel site web publiquement accessible via des APIs CORS-friendly.</p>
+                        <div class="scraping-form">
+                            <input type="text" id="scrape-url" class="scraping-input" placeholder="https://example.com" value="https://developer.mozilla.org">
+                            <button id="scrape-button" class="scraping-button">Scraper</button>
+                        </div>
+                        <div id="scraping-results"></div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <h4><i class="fas fa-code"></i> Analyser du HTML</h4>
+                        <p>Collez du HTML brut pour l'analyser et extraire des données structurées.</p>
+                        <textarea id="html-input" class="scraping-input" style="height: 100px; resize: vertical;" placeholder="<html>...</html>"></textarea>
+                        <div class="tool-actions">
+                            <button id="parse-html" class="tool-button primary">
+                                <i class="fas fa-code"></i> Parser HTML
+                            </button>
+                            <button id="extract-links" class="tool-button">
+                                <i class="fas fa-link"></i> Extraire Liens
+                            </button>
+                            <button id="extract-images" class="tool-button">
+                                <i class="fas fa-image"></i> Extraire Images
+                            </button>
+                        </div>
+                        <div id="html-results" class="scraping-result"></div>
+                    </div>
+                </div>
+                
+                <!-- Section APIs -->
+                <div class="tool-section">
+                    <h3><i class="fas fa-plug"></i> Test d'APIs Publiques</h3>
+                    
+                    <div class="tool-card">
+                        <h4><i class="fas fa-bolt"></i> Tester une API REST</h4>
+                        <p>Testez des endpoints API publiques sans restrictions CORS.</p>
+                        <div class="tool-actions">
+                            <button id="test-github-api" class="tool-button success">
+                                <i class="fab fa-github"></i> GitHub API
+                            </button>
+                            <button id="test-jsonplaceholder" class="tool-button">
+                                <i class="fas fa-database"></i> JSONPlaceholder
+                            </button>
+                            <button id="test-openweather" class="tool-button warning">
+                                <i class="fas fa-cloud-sun"></i> OpenWeather
+                            </button>
+                        </div>
+                        <div id="api-results" class="scraping-result"></div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <h4><i class="fas fa-exchange-alt"></i> Convertir Données</h4>
+                        <p>Convertissez entre JSON, XML, CSV et YAML directement dans le navigateur.</p>
+                        <textarea id="data-input" class="scraping-input" style="height: 80px; resize: vertical;" placeholder='{"name": "John", "age": 30}'></textarea>
+                        <div class="tool-actions">
+                            <button id="json-to-xml" class="tool-button">
+                                <i class="fas fa-arrow-right"></i> JSON → XML
+                            </button>
+                            <button id="xml-to-json" class="tool-button">
+                                <i class="fas fa-arrow-right"></i> XML → JSON
+                            </button>
+                            <button id="format-json" class="tool-button primary">
+                                <i class="fas fa-indent"></i> Formater JSON
+                            </button>
+                        </div>
+                        <div id="conversion-results" class="scraping-result"></div>
+                    </div>
+                </div>
+                
+                <!-- Section Code -->
+                <div class="tool-section">
+                    <h3><i class="fas fa-file-code"></i> Outils Code</h3>
+                    
+                    <div class="tool-card">
+                        <h4><i class="fas fa-magic"></i> Générer Code HTML/CSS</h4>
+                        <p>Générez des templates de code rapidement.</p>
+                        <div class="tool-actions">
+                            <button id="generate-html-template" class="tool-button success">
+                                <i class="fab fa-html5"></i> Template HTML5
+                            </button>
+                            <button id="generate-css-grid" class="tool-button">
+                                <i class="fab fa-css3-alt"></i> CSS Grid
+                            </button>
+                            <button id="generate-js-fetch" class="tool-button warning">
+                                <i class="fab fa-js"></i> Fetch API
+                            </button>
+                        </div>
+                        <div id="code-results" class="scraping-result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FONCTIONS DE SCRAPING DIRECT ====================
+        
+        // 1. SCRAPING VIA CORS-PROXY (sans serveur)
+        async function scrapeWebsite(url) {
+            try {
+                // Utiliser un proxy CORS publique
+                const proxyUrls = [
+                    `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+                    `https://corsproxy.io/?${encodeURIComponent(url)}`,
+                    `https://api.codetabs.com/v1/proxy?quest=${url}`
+                ];
+                
+                let html = '';
+                let success = false;
+                
+                // Essayer chaque proxy jusqu'à ce qu'un fonctionne
+                for (const proxyUrl of proxyUrls) {
+                    try {
+                        const response = await fetch(proxyUrl, {
+                            headers: {
+                                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            html = data.contents || data || '';
+                            success = true;
+                            break;
+                        }
+                    } catch (e) {
+                        console.log(`Proxy ${proxyUrl} a échoué, essayons le suivant...`);
+                    }
+                }
+                
+                if (!success) {
+                    // Fallback : essayer directement si CORS le permet
+                    try {
+                        const response = await fetch(url, {
+                            mode: 'no-cors',
+                            headers: {
+                                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                            }
+                        });
+                        
+                        // En mode no-cors, on ne peut pas lire la réponse, mais on sait que ça a marché
+                        if (response) {
+                            html = '<p>Site accessible, mais lecture limitée par CORS</p>';
+                            success = true;
+                        }
+                    } catch (e) {
+                        console.error('Échec de toutes les méthodes:', e);
+                    }
+                }
+                
+                if (success && html) {
+                    return parseHTMLContent(html, url);
+                } else {
+                    throw new Error('Impossible de récupérer le contenu du site');
+                }
+                
+            } catch (error) {
+                console.error('Erreur scraping:', error);
+                return null;
+            }
+        }
+        
+        function parseHTMLContent(html, url) {
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                // Extraire les informations importantes
+                const title = doc.querySelector('title')?.textContent || 'Pas de titre';
+                const metaDescription = doc.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+                
+                // Extraire tous les liens
+                const links = Array.from(doc.querySelectorAll('a[href]'))
+                    .map(a => ({
+                        text: a.textContent.trim().substring(0, 100),
+                        href: a.getAttribute('href'),
+                        isExternal: !a.getAttribute('href').startsWith('#') && 
+                                  !a.getAttribute('href').startsWith('/')
+                    }))
+                    .filter(link => link.text && link.href)
+                    .slice(0, 20); // Limiter à 20 liens
+                
+                // Extraire les images
+                const images = Array.from(doc.querySelectorAll('img[src]'))
+                    .map(img => ({
+                        src: img.getAttribute('src'),
+                        alt: img.getAttribute('alt') || 'Pas de texte alternatif'
+                    }))
+                    .slice(0, 10); // Limiter à 10 images
+                
+                // Extraire les headings
+                const headings = {
+                    h1: Array.from(doc.querySelectorAll('h1')).map(h => h.textContent.trim()),
+                    h2: Array.from(doc.querySelectorAll('h2')).map(h => h.textContent.trim()),
+                    h3: Array.from(doc.querySelectorAll('h3')).map(h => h.textContent.trim())
+                };
+                
+                // Compter les éléments
+                const stats = {
+                    links: links.length,
+                    images: images.length,
+                    h1: headings.h1.length,
+                    h2: headings.h2.length,
+                    h3: headings.h3.length,
+                    scripts: doc.querySelectorAll('script').length,
+                    stylesheets: doc.querySelectorAll('link[rel="stylesheet"]').length
+                };
+                
+                return {
+                    url,
+                    title,
+                    metaDescription,
+                    headings,
+                    links,
+                    images,
+                    stats,
+                    rawLength: html.length
+                };
+                
+            } catch (error) {
+                console.error('Erreur parsing HTML:', error);
+                return {
+                    url,
+                    title: 'Erreur de parsing',
+                    metaDescription: '',
+                    headings: {},
+                    links: [],
+                    images: [],
+                    stats: {},
+                    rawLength: html.length
+                };
+            }
+        }
+        
+        // 2. RECHERCHE DOCUMENTATION TECHNIQUE
+        async function searchDevDocumentation(query) {
+            try {
+                // Wikipedia pour docs techniques
+                const wikiUrl = `https://fr.wikipedia.org/w/api.php?action=query&format=json&list=search&srsearch=${encodeURIComponent(query)}&srlimit=5&origin=*`;
+                const wikiResponse = await fetch(wikiUrl);
+                const wikiData = await wikiResponse.json();
+                
+                // Stack Exchange API (questions similaires)
+                const stackUrl = `https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q=${encodeURIComponent(query)}&site=stackoverflow&pagesize=3`;
+                const stackResponse = await fetch(stackUrl);
+                const stackData = await stackResponse.json();
+                
+                const results = {
+                    wikipedia: [],
+                    stackoverflow: []
+                };
+                
+                // Traiter Wikipedia
+                if (wikiData.query && wikiData.query.search) {
+                    for (const item of wikiData.query.search.slice(0, 3)) {
+                        const pageUrl = `https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=true&explaintext=true&pageids=${item.pageid}&format=json&origin=*`;
+                        const pageResponse = await fetch(pageUrl);
+                        const pageData = await pageResponse.json();
+                        const pageContent = pageData.query.pages[item.pageid];
+                        
+                        if (pageContent && pageContent.extract) {
+                            results.wikipedia.push({
+                                title: item.title,
+                                content: pageContent.extract.substring(0, 300) + '...',
+                                url: `https://fr.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`,
+                                source: 'Wikipedia'
+                            });
+                        }
+                    }
+                }
+                
+                // Traiter Stack Overflow
+                if (stackData.items) {
+                    results.stackoverflow = stackData.items.slice(0, 3).map(item => ({
+                        title: item.title,
+                        content: item.body_markdown ? 
+                                 item.body_markdown.substring(0, 200).replace(/[#*`]/g, '') + '...' : 
+                                 'Pas de contenu',
+                        url: item.link,
+                        source: 'Stack Overflow',
+                        score: item.score,
+                        answer_count: item.answer_count
+                    }));
+                }
+                
+                return results;
+                
+            } catch (error) {
+                console.error('Erreur recherche documentation:', error);
+                return null;
+            }
+        }
+        
+        // 3. TEST D'API PUBLIQUES
+        async function testPublicAPI(apiName, endpoint = '') {
+            const apis = {
+                'github': {
+                    url: 'https://api.github.com/repos/facebook/react',
+                    method: 'GET'
+                },
+                'jsonplaceholder': {
+                    url: 'https://jsonplaceholder.typicode.com/posts/1',
+                    method: 'GET'
+                },
+                'openweather': {
+                    // Note: Nécessite une clé API en production
+                    url: 'https://api.openweathermap.org/data/2.5/weather?q=Paris&units=metric&appid=demo',
+                    method: 'GET'
+                },
+                'randomuser': {
+                    url: 'https://randomuser.me/api/',
+                    method: 'GET'
+                },
+                'dogapi': {
+                    url: 'https://dog.ceo/api/breeds/image/random',
+                    method: 'GET'
+                }
+            };
+            
+            const config = apis[apiName];
+            if (!config) return null;
+            
+            try {
+                const response = await fetch(endpoint || config.url, {
+                    method: config.method,
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                return {
+                    success: true,
+                    data: data,
+                    status: response.status,
+                    headers: Object.fromEntries(response.headers.entries())
+                };
+            } catch (error) {
+                console.error(`Erreur API ${apiName}:`, error);
+                return {
+                    success: false,
+                    error: error.message
+                };
+            }
+        }
+        
+        // ==================== INITIALISATION ====================
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quickActions = document.querySelectorAll('.quick-action');
+        const statusText = document.getElementById('status-text');
+        
+        // Outils
+        const scrapeButton = document.getElementById('scrape-button');
+        const scrapeUrlInput = document.getElementById('scrape-url');
+        const scrapingResults = document.getElementById('scraping-results');
+        
+        // Initialiser l'heure
+        document.getElementById('initial-time').textContent = getCurrentTime();
+        
+        // ==================== FONCTIONS UTILITAIRES ====================
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'message-icon';
+            iconDiv.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (!isUser && typeof content === 'string' && content.includes('<')) {
+                contentDiv.innerHTML = content;
+            } else {
+                contentDiv.textContent = content;
+            }
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = getCurrentTime();
+            
+            messageDiv.appendChild(iconDiv);
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(timeDiv);
+            chatMessages.appendChild(messageDiv);
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+        
+        // ==================== AFFICHAGE DES RÉSULTATS ====================
+        
+        function displayScrapingResults(data) {
+            if (!data) {
+                scrapingResults.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i> Impossible de scraper le site.
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <div class="result-item">
+                    <div class="result-title">
+                        ${data.title}
+                        <span class="result-source">${data.url}</span>
+                    </div>
+                    ${data.metaDescription ? `<div class="result-content"><strong>Description:</strong> ${data.metaDescription}</div>` : ''}
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-title">
+                        <i class="fas fa-chart-bar"></i> Statistiques du site
+                    </div>
+                    <div class="result-content">
+                        <strong>Liens:</strong> ${data.stats.links}<br>
+                        <strong>Images:</strong> ${data.stats.images}<br>
+                        <strong>Scripts:</strong> ${data.stats.scripts}<br>
+                        <strong>Feuilles de style:</strong> ${data.stats.stylesheets}<br>
+                        <strong>Taille brute:</strong> ${Math.round(data.rawLength / 1024)} KB
+                    </div>
+                </div>`;
+            
+            if (data.links.length > 0) {
+                html += `
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fas fa-link"></i> Liens principaux (${data.links.length})
+                        </div>
+                        <div class="result-content">
+                            ${data.links.slice(0, 10).map(link => `
+                                <div style="margin: 5px 0; padding: 5px; background: #1e293b; border-radius: 4px;">
+                                    ${link.text.substring(0, 50)}...
+                                    <br><small style="color: #94a3b8;">${link.href.substring(0, 100)}</small>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+            
+            if (data.headings.h1.length > 0) {
+                html += `
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fas fa-heading"></i> Titres H1
+                        </div>
+                        <div class="result-content">
+                            ${data.headings.h1.map(h => `<div style="margin: 3px 0;">• ${h}</div>`).join('')}
+                        </div>
+                    </div>`;
+            }
+            
+            scrapingResults.innerHTML = html;
+        }
+        
+        function displayDevSearchResults(results, query) {
+            let html = `
+                <div class="result-item">
+                    <div class="result-title">
+                        <i class="fas fa-search"></i> Recherche : ${query}
+                    </div>
+                    <div class="result-content">
+                        <strong>Sources consultées :</strong> Wikipedia, Stack Overflow
+                    </div>
+                </div>`;
+            
+            if (results.wikipedia && results.wikipedia.length > 0) {
+                html += `
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fab fa-wikipedia-w"></i> Wikipedia
+                        </div>
+                        ${results.wikipedia.map(item => `
+                            <div class="result-content" style="margin-bottom: 10px;">
+                                <strong>${item.title}</strong><br>
+                                ${item.content}<br>
+                                <a href="${item.url}" target="_blank" class="result-link">
+                                    <i class="fas fa-external-link-alt"></i> Lire sur Wikipedia
+                                </a>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+            
+            if (results.stackoverflow && results.stackoverflow.length > 0) {
+                html += `
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fab fa-stack-overflow"></i> Stack Overflow
+                        </div>
+                        ${results.stackoverflow.map(item => `
+                            <div class="result-content" style="margin-bottom: 10px;">
+                                <strong>${item.title}</strong><br>
+                                Score: ${item.score} • Réponses: ${item.answer_count}<br>
+                                ${item.content}<br>
+                                <a href="${item.url}" target="_blank" class="result-link">
+                                    <i class="fas fa-external-link-alt"></i> Voir la question
+                                </a>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+            
+            return html;
+        }
+        
+        function displayAPITestResult(result, apiName) {
+            if (!result) {
+                return `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i> Impossible de tester l'API ${apiName}.
+                    </div>
+                `;
+            }
+            
+            if (result.success) {
+                return `
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fas fa-check-circle"></i> API ${apiName} - Succès
+                        </div>
+                        <div class="result-content">
+                            <strong>Statut HTTP:</strong> ${result.status}<br>
+                            <strong>Données reçues:</strong>
+                            <div class="code-block">
+                                <pre><code>${JSON.stringify(result.data, null, 2)}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="error-message">
+                        <i class="fas fa-times-circle"></i> Erreur API ${apiName}: ${result.error}
+                    </div>
+                `;
+            }
+        }
+        
+        // ==================== RÉPONSE IA DÉVELOPPEUR ====================
+        
+        async function getDevResponse(userMessage) {
+            const message = userMessage.toLowerCase().trim();
+            
+            // Commande scraping
+            if (message.startsWith('scrape:')) {
+                const url = message.replace('scrape:', '').trim();
+                if (!url.startsWith('http')) {
+                    return "Veuillez entrer une URL complète (https://...). Exemple: scrape:https://github.com";
+                }
+                
+                showTypingIndicator();
+                const result = await scrapeWebsite(url);
+                hideTypingIndicator();
+                
+                if (result) {
+                    return `
+                        <strong>🌐 Résultat du scraping : ${url}</strong><br><br>
+                        <strong>Titre :</strong> ${result.title}<br>
+                        <strong>Description :</strong> ${result.metaDescription || 'Non trouvée'}<br>
+                        <strong>Statistiques :</strong><br>
+                        • ${result.stats.links} liens trouvés<br>
+                        • ${result.stats.images} images<br>
+                        • ${result.stats.h1} titres H1<br>
+                        • ${Math.round(result.rawLength / 1024)} KB de HTML<br><br>
+                        <em>Utilisez les outils à droite pour une analyse détaillée.</em>
+                    `;
+                } else {
+                    return `<div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i> Impossible de scraper ${url}.<br>
+                        Le site peut bloquer les requêtes CORS.
+                    </div>`;
+                }
+            }
+            
+            // Commande recherche
+            if (message.startsWith('search:')) {
+                const query = message.replace('search:', '').trim();
+                if (!query) return "Veuillez spécifier ce que vous voulez rechercher.";
+                
+                showTypingIndicator();
+                const results = await searchDevDocumentation(query);
+                hideTypingIndicator();
+                
+                if (results) {
+                    return displayDevSearchResults(results, query);
+                } else {
+                    return `<div class="warning-message">
+                        <i class="fas fa-exclamation-triangle"></i> Recherche limitée. Essayez une autre formulation.
+                    </div>`;
+                }
+            }
+            
+            // Commande test API
+            if (message.startsWith('test:')) {
+                const endpoint = message.replace('test:', '').trim();
+                if (!endpoint) return "Veuillez spécifier un endpoint API. Exemple: test:https://api.github.com";
+                
+                showTypingIndicator();
+                const result = await testPublicAPI('custom', endpoint);
+                hideTypingIndicator();
+                
+                if (result && result.success) {
+                    return `
+                        <strong>⚡ Test API réussi !</strong><br><br>
+                        <strong>Endpoint :</strong> ${endpoint}<br>
+                        <strong>Statut :</strong> ${result.status}<br><br>
+                        <strong>Réponse :</strong>
+                        <div class="code-block">
+                            <pre><code>${JSON.stringify(result.data, null, 2)}</code></pre>
+                        </div>
+                    `;
+                } else {
+                    return `<div class="error-message">
+                        <i class="fas fa-times-circle"></i> Échec du test API.<br>
+                        Vérifiez l'URL ou essayez une API différente.
+                    </div>`;
+                }
+            }
+            
+            // Commande debug
+            if (message.startsWith('debug:')) {
+                const issue = message.replace('debug:', '').trim();
+                return generateDebugSolution(issue);
+            }
+            
+            // Commande génération de code
+            if (message.startsWith('generate:')) {
+                const request = message.replace('generate:', '').trim();
+                return generateCodeTemplate(request);
+            }
+            
+            // Salutations
+            if (message.includes('bonjour') || message.includes('salut') || message.includes('hello')) {
+                return `👋 Bonjour ! Je suis votre assistant développeur IA avec scraping intégré.<br><br>
+                <strong>Commandes disponibles :</strong><br>
+                • <code>scrape:https://site.com</code> - Analyser un site web<br>
+                • <code>search:JavaScript async</code> - Rechercher documentation<br>
+                • <code>test:https://api.com</code> - Tester une API<br>
+                • <code>debug:mon erreur</code> - Aide au débogage<br>
+                • <code>generate:HTML template</code> - Générer du code<br><br>
+                <em>Essayez une commande ou utilisez les outils à droite !</em>`;
+            }
+            
+            // Aide
+            if (message.includes('aide') || message.includes('help')) {
+                return `🆘 <strong>Aide Assistant Développeur :</strong><br><br>
+                <strong>1. Scraping Web :</strong><br>
+                • scrape:https://example.com<br>
+                • scrape:github.com/facebook/react<br><br>
+                <strong>2. Recherche Technique :</strong><br>
+                • search:JavaScript Fetch API<br>
+                • search:Python list comprehension<br>
+                • search:React hooks tutorial<br><br>
+                <strong>3. Test APIs :</strong><br>
+                • test:https://jsonplaceholder.typicode.com/posts<br>
+                • test:https://api.github.com/users/octocat<br><br>
+                <strong>4. Débogage :</strong><br>
+                • debug:Cannot read property<br>
+                • debug:TypeError undefined<br><br>
+                <strong>5. Génération Code :</strong><br>
+                • generate:HTML5 template<br>
+                • generate:Express server<br>
+                • generate:React component`;
+            }
+            
+            // Recherche par défaut
+            showTypingIndicator();
+            const searchResults = await searchDevDocumentation(userMessage);
+            hideTypingIndicator();
+            
+            if (searchResults && (searchResults.wikipedia.length > 0 || searchResults.stackoverflow.length > 0)) {
+                return displayDevSearchResults(searchResults, userMessage);
+            }
+            
+            // Réponse générique
+            return `Je suis votre assistant développeur. Je peux vous aider avec :<br><br>
+            • Scraping de sites web<br>
+            • Recherche de documentation technique<br>
+            • Test d'APIs REST<br>
+            • Débogage de code<br>
+            • Génération de templates<br><br>
+            Essayez : "scrape:https://github.com" ou "search:JavaScript promises"`;
+        }
+        
+        function generateDebugSolution(issue) {
+            const solutions = {
+                'cannot read property': ` <strong>Erreur "Cannot read property"</strong><br><br>
+                <strong>Problème :</strong> Vous essayez d'accéder à une propriété sur undefined/null.<br><br>
+                <strong>Solutions :</strong><br>
+                1. Vérifiez que l'objet existe :<br>
+                <code>if (myObject) { console.log(myObject.property); }</code><br><br>
+                2. Utilisez le chaînage optionnel (ES2020+) :<br>
+                <code>const value = myObject?.property?.subProperty;</code><br><br>
+                3. Défaut par défaut :<br>
+                <code>const property = (myObject || {}).property || 'default';</code>`,
+                
+                'undefined is not a function': ` <strong>Erreur "undefined is not a function"</strong><br><br>
+                <strong>Problème :</strong> Appel d'une fonction qui n'existe pas.<br><br>
+                <strong>Solutions :</strong><br>
+                1. Vérifiez l'orthographe<br>
+                2. Vérifiez les imports/exports<br>
+                3. Utilisez typeof :<br>
+                <code>if (typeof myFunction === 'function') { myFunction(); }</code>`,
+                
+                'syntaxerror': `🐛 <strong>Erreur de syntaxe</strong><br><br>
+                <strong>Vérifiez :</strong><br>
+                1. Parenthèses/accroches fermantes<br>
+                2. Guillemets de fermeture<br>
+                3. Points-virgules manquants<br>
+                4. Virgules dans objets/tableaux<br><br>
+                Utilisez un éditeur avec ESLint/Prettier.`
+            };
+            
+            for (const [key, solution] of Object.entries(solutions)) {
+                if (issue.toLowerCase().includes(key)) {
+                    return solution;
+                }
+            }
+            
+            return `🔧 <strong>Débogage</strong><br><br>
+            Pour mieux vous aider :<br>
+            1. Copiez l'erreur exacte<br>
+            2. Montrez le code concerné<br>
+            3. Dites ce que vous essayez de faire<br><br>
+            <em>Exemple : debug:Cannot read property 'map' of undefined</em>`;
+        }
+        
+
+
+
+
+
+
+
+
+        
+        
+        // Fonction utilitaire pour échapper le HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // ==================== GESTION DES MESSAGES ====================
+        
+        async function processUserMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            addMessage(message, true);
+            userInput.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(async () => {
+                hideTypingIndicator();
+                const response = await getDevResponse(message);
+                addMessage(response);
+            }, 800);
+        }
+        
+        // ==================== OUTILS DE DÉVELOPPEMENT ====================
+        
+        // Scraping manuel
+        scrapeButton.addEventListener('click', async () => {
+            const url = scrapeUrlInput.value.trim();
+            if (!url.startsWith('http')) {
+                scrapingResults.innerHTML = `
+                    <div class="error-message">
+                        Veuillez entrer une URL valide (https://...)
+                    </div>
+                `;
+                return;
+            }
+            
+            scrapingResults.innerHTML = `
+                <div class="warning-message">
+                    <span class="loading"></span> Scraping en cours...
+                </div>
+            `;
+            
+            const data = await scrapeWebsite(url);
+            displayScrapingResults(data);
+        });
+        
+        // Test APIs prédéfinies
+        document.getElementById('test-github-api').addEventListener('click', async () => {
+            const apiResults = document.getElementById('api-results');
+            apiResults.innerHTML = `
+                <div class="warning-message">
+                    <span class="loading"></span> Test GitHub API en cours...
+                </div>
+            `;
+            
+            const result = await testPublicAPI('github');
+            apiResults.innerHTML = displayAPITestResult(result, 'GitHub');
+        });
+        
+        document.getElementById('test-jsonplaceholder').addEventListener('click', async () => {
+            const apiResults = document.getElementById('api-results');
+            apiResults.innerHTML = `
+                <div class="warning-message">
+                    <span class="loading"></span> Test JSONPlaceholder en cours...
+                </div>
+            `;
+            
+            const result = await testPublicAPI('jsonplaceholder');
+            apiResults.innerHTML = displayAPITestResult(result, 'JSONPlaceholder');
+        });
+        
+        document.getElementById('test-openweather').addEventListener('click', async () => {
+            const apiResults = document.getElementById('api-results');
+            apiResults.innerHTML = `
+                <div class="warning-message">
+                    <span class="loading"></span> Test OpenWeather en cours...
+                </div>
+            `;
+            
+            const result = await testPublicAPI('openweather');
+            apiResults.innerHTML = displayAPITestResult(result, 'OpenWeather');
+        });
+        
+        // Génération de code
+        document.getElementById('generate-html-template').addEventListener('click', () => {
+            const codeResults = document.getElementById('code-results');
+            codeResults.innerHTML = `
+                <div class="result-item">
+                    <div class="result-title">
+                        <i class="fab fa-html5"></i> Template HTML5
+                    </div>
+                    <div class="code-block">
+                        <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Mon Site&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;
+        &lt;nav&gt;
+            &lt;a href="#"&gt;Accueil&lt;/a&gt;
+            &lt;a href="#"&gt;Services&lt;/a&gt;
+            &lt;a href="#"&gt;Contact&lt;/a&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+    
+    &lt;main&gt;
+        &lt;h1&gt;Bienvenue&lt;/h1&gt;
+        &lt;p&gt;Contenu principal...&lt;/p&gt;
+    &lt;/main&gt;
+    
+    &lt;footer&gt;
+        &lt;p&gt;© ${new Date().getFullYear()}&lt;/p&gt;
+    &lt;/footer&gt;
+    
+    &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('generate-css-grid').addEventListener('click', () => {
+            const codeResults = document.getElementById('code-results');
+            codeResults.innerHTML = `
+                <div class="result-item">
+                    <div class="result-title">
+                        <i class="fab fa-css3-alt"></i> CSS Grid Layout
+                    </div>
+                    <div class="code-block">
+                        <pre><code>/* Grid Container */
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Grid Items */
+.item {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.item:hover {
+    transform: translateY(-5px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 15px;
+    }
+}</code></pre>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('generate-js-fetch').addEventListener('click', () => {
+            const codeResults = document.getElementById('code-results');
+            codeResults.innerHTML = `
+                <div class="result-item">
+                    <div class="result-title">
+                        <i class="fab fa-js"></i> Fetch API avec gestion d'erreur
+                    </div>
+                    <div class="code-block">
+                        <pre><code>// Fonction fetch avec timeout et retry
+async function fetchWithRetry(url, options = {}, retries = 3, timeout = 5000) {
+    for (let i = 0; i < retries; i++) {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeout);
+            
+            const response = await fetch(url, {
+                ...options,
+                signal: controller.signal
+            });
+            
+            clearTimeout(timeoutId);
+            
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+            }
+            
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return await response.json();
+            }
+            return await response.text();
+            
+        } catch (error) {
+            if (i === retries - 1) throw error;
+            console.warn('Tentative ' + (i + 1) + ' échouée, nouvelle tentative...');
+            await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+        }
+    }
+}
+
+// Utilisation
+fetchWithRetry('https://api.example.com/data', {
+    method: 'GET',
+    headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer token'
+    }
+})
+.then(data => console.log('Succès:', data))
+.catch(error => console.error('Échec final:', error));</code></pre>
+                    </div>
+                </div>
+            `;
+        });
+        
+        // Parser HTML manuel
+        document.getElementById('parse-html').addEventListener('click', () => {
+            const htmlInput = document.getElementById('html-input').value;
+            const htmlResults = document.getElementById('html-results');
+            
+            if (!htmlInput.trim()) {
+                htmlResults.innerHTML = `
+                    <div class="error-message">
+                        Veuillez coller du HTML à analyser.
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlInput, 'text/html');
+                
+                const elements = {
+                    'div': doc.querySelectorAll('div').length,
+                    'p': doc.querySelectorAll('p').length,
+                    'a': doc.querySelectorAll('a').length,
+                    'img': doc.querySelectorAll('img').length,
+                    'h1-h6': doc.querySelectorAll('h1, h2, h3, h4, h5, h6').length
+                };
+                
+                htmlResults.innerHTML = `
+                    <div class="result-item">
+                        <div class="result-title">
+                            <i class="fas fa-code"></i> Analyse HTML
+                        </div>
+                        <div class="result-content">
+                            <strong>Éléments trouvés :</strong><br>
+                            ${Object.entries(elements).map(([tag, count]) => 
+                                `<strong>${tag}:</strong> ${count}<br>`
+                            ).join('')}
+                            <br>
+                            <strong>HTML valide :</strong> ${doc.body ? 'Oui' : 'Non'}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                htmlResults.innerHTML = `
+                    <div class="error-message">
+                        Erreur d'analyse HTML: ${error.message}
+                    </div>
+                `;
+            }
+        });
+        
+        // Conversion JSON
+        document.getElementById('format-json').addEventListener('click', () => {
+            const input = document.getElementById('data-input').value;
+            const conversionResults = document.getElementById('conversion-results');
+            
+            try {
+                const parsed = JSON.parse(input);
+                const formatted = JSON.stringify(parsed, null, 2);
+                document.getElementById('data-input').value = formatted;
+                
+                conversionResults.innerHTML = `
+                    <div class="success-message">
+                        <i class="fas fa-check"></i> JSON formaté avec succès !
+                    </div>
+                `;
+            } catch (error) {
+                conversionResults.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i> JSON invalide: ${error.message}
+                    </div>`;
+            }
+        });
+        
+        // ==================== ÉVÉNEMENTS ====================
+        
+        sendButton.addEventListener('click', processUserMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processUserMessage();
+        });
+        
+        quickActions.forEach(action => {
+            action.addEventListener('click', () => {
+                const command = action.getAttribute('data-command');
+                userInput.value = command;
+                processUserMessage();
+            });
+        });
+        
+        // ==================== DÉMARRAGE ====================
+        
+        window.onload = () => {
+            statusText.textContent = "En ligne • Scraping direct activé";
+            
+            setTimeout(() => {
+                addMessage(`🚀 <strong>Assistant Développeur IA prêt !</strong><br><br>
+                <strong>Scraping sans serveur activé avec :</strong><br>
+                • 🌐 APIs CORS-friendly<br>
+                • 🔍 Recherche documentation<br>
+                • ⚡ Test d'APIs publiques<br>
+                • 💡 Génération de code<br><br>
+                <em>Essayez : "scrape:https://github.com" ou utilisez les outils à droite.</em>`);
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

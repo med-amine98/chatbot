@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Designer Créatif</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1400px;
+            height: 90vh;
+            display: flex;
+            gap: 20px;
+        }
+
+        .chatbot-container {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .drawing-container {
+            flex: 1.5;
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .drawing-header {
+            background: linear-gradient(to right, #f093fb, #f5576c);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chatbot-header h1, .drawing-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .chatbot-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.4;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            word-wrap: break-word;
+        }
+
+        .bot .message-content {
+            background-color: white;
+            border-bottom-left-radius: 5px;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .user .message-content {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .user .message-time {
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background-color: white;
+            display: flex;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #user-input:focus {
+            border-color: #764ba2;
+        }
+
+        #send-button {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-left: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .quick-actions {
+            display: flex;
+            padding: 10px 20px;
+            background-color: #f5f5f5;
+            overflow-x: auto;
+            gap: 10px;
+        }
+
+        .quick-action {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .quick-action:hover {
+            background-color: #f0e6ff;
+            border-color: #764ba2;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #bbb;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingAnimation {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        .message-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+        }
+
+        .bot .message-icon {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+        }
+
+        .user .message-icon {
+            background-color: #e0e0e0;
+            color: #666;
+        }
+
+        /* Zone de dessin améliorée */
+        .drawing-area {
+            flex: 1;
+            position: relative;
+            background-color: white;
+        }
+
+        #drawing-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .drawing-tools {
+            display: flex;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-top: 1px solid #e0e0e0;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tool-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: 20px;
+        }
+
+        .drawing-tool {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .drawing-tool.active {
+            background-color: #f5576c;
+            color: white;
+            border-color: #f5576c;
+        }
+
+        .drawing-tool:hover:not(.active) {
+            background-color: #f0f0f0;
+        }
+
+        .color-picker {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .color-picker:hover {
+            transform: scale(1.1);
+        }
+
+        .color-picker.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        .color-options {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .clear-button {
+            padding: 8px 15px;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .clear-button:hover {
+            background-color: #ff5252;
+        }
+
+        .save-button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .save-button:hover {
+            background-color: #45a049;
+        }
+
+        .drawing-info {
+            padding: 10px 20px;
+            background-color: #f9f9f9;
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .line-width-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #line-width {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .design-badge {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .ai-suggestions {
+            background-color: #f8fbff;
+            border: 1px solid #d1e7ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .ai-suggestions h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .suggestion-item {
+            padding: 10px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .template-preview {
+            max-width: 200px;
+            max-height: 150px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                max-height: 95vh;
+            }
+            
+            .chatbot-container, .drawing-container {
+                height: 50vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .drawing-tools {
+                justify-content: center;
+            }
+            
+            .quick-actions {
+                overflow-x: auto;
+            }
+            
+            .suggestion-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+     
+        }
+         .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div class="main-container">
+        <!-- Partie Chatbot Assistant Designer -->
+        <div class="chatbot-container">
+            <div class="chatbot-header">
+                <div>
+                    <h1><i class="fas fa-palette"></i> Assistant Designer Créatif</h1>
+                    <div class="chatbot-status">
+                        <div class="status-indicator"></div>
+                        <span id="status-text">En ligne • IA Créative Active</span>
+                    </div>
+                </div>
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i> Retour aux agents
+            </button>
+                <div>
+                    <i class="fas fa-magic" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action" data-question="Bonjour">👋 Bonjour</div>
+                <div class="quick-action" data-question="Idée de logo">🎨 Logo créatif</div>
+                <div class="quick-action" data-question="Palette couleurs">🌈 Palette</div>
+                <div class="quick-action" data-question="Typographie">🔤 Typo conseils</div>
+                <div class="quick-action" data-question="Mockup site">💻 Mockup web</div>
+                <div class="quick-action" data-question="Design UI">📱 UI Design</div>
+                <div class="quick-action" data-question="Inspiration">✨ Inspiration</div>
+                <div class="quick-action" data-question="Aide dessin">🖌️ Aide dessin</div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <div class="message-content">
+                        <strong>Bonjour ! Je suis votre Assistant Designer Créatif <span class="design-badge">AI DESIGN</span></strong><br><br>
+                        Je peux vous aider avec :<br>
+                        • 🎨 <strong>Création de logos & identité visuelle</strong><br>
+                        • 🖌️ <strong>Conseils de dessin & illustration</strong><br>
+                        • 🌈 <strong>Palettes de couleurs harmonieuses</strong><br>
+                        • 🔤 <strong>Sélection de typographies</strong><br>
+                        • 💡 <strong>Idées de design UI/UX</strong><br>
+                        • 📐 <strong>Composition & mise en page</strong><br><br>
+                        Utilisez la zone de dessin à droite pour créer !
+                    </div>
+                    <div class="message-time" id="initial-time"></div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="chat-input-container">
+                <input type="text" id="user-input" placeholder="Demandez des conseils design, des palettes, ou des idées..." autocomplete="off">
+                <button id="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Partie Dessin améliorée -->
+        <div class="drawing-container">
+            <div class="drawing-header">
+                <div>
+                    <h1><i class="fas fa-paint-brush"></i> Studio de Création</h1>
+                    <div style="font-size: 0.9rem; margin-top: 5px;">
+                        Zone de dessin avec outils complets
+                    </div>
+                </div>
+                <div>
+                    <i class="fas fa-drafting-compass" style="font-size: 1.8rem;"></i>
+                </div>
+            </div>
+            
+            <div class="drawing-info">
+                <span id="drawing-status">Mode: Dessin libre • Taille du trait: 3px • Couleur: #667eea</span>
+            </div>
+            
+            <div class="drawing-area">
+                <canvas id="drawing-canvas"></canvas>
+            </div>
+            
+            <div class="drawing-tools">
+                <div class="tool-section">
+                    <span style="font-weight: bold; margin-right: 5px;">Outils:</span>
+                    <div class="drawing-tool active" data-tool="brush">
+                        <i class="fas fa-paint-brush"></i> Pinceau
+                    </div>
+                    <div class="drawing-tool" data-tool="line">
+                        <i class="fas fa-slash"></i> Ligne
+                    </div>
+                    <div class="drawing-tool" data-tool="rectangle">
+                        <i class="far fa-square"></i> Rectangle
+                    </div>
+                    <div class="drawing-tool" data-tool="circle">
+                        <i class="far fa-circle"></i> Cercle
+                    </div>
+                    <div class="drawing-tool" data-tool="text">
+                        <i class="fas fa-font"></i> Texte
+                    </div>
+                </div>
+                
+                <div class="tool-section">
+                    <span style="font-weight: bold; margin-right: 5px;">Couleurs:</span>
+                    <div class="color-options">
+                        <div class="color-picker active" style="background-color: #667eea;" data-color="#667eea"></div>
+                        <div class="color-picker" style="background-color: #f5576c;" data-color="#f5576c"></div>
+                        <div class="color-picker" style="background-color: #4CAF50;" data-color="#4CAF50"></div>
+                        <div class="color-picker" style="background-color: #ff9800;" data-color="#ff9800"></div>
+                        <div class="color-picker" style="background-color: #9c27b0;" data-color="#9c27b0"></div>
+                        <div class="color-picker" style="background-color: #000000;" data-color="#000000"></div>
+                    </div>
+                </div>
+                
+                <div class="tool-section">
+                    <div class="line-width-control">
+                        <span style="font-weight: bold;">Épaisseur:</span>
+                        <input type="number" id="line-width" min="1" max="50" value="3">
+                    </div>
+                </div>
+                
+                <div style="margin-left: auto; display: flex; gap: 10px;">
+                    <button class="clear-button" id="clear-canvas">
+                        <i class="fas fa-trash"></i> Effacer
+                    </button>
+                    <button class="save-button" id="save-canvas">
+                        <i class="fas fa-save"></i> Sauvegarder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== INITIALISATION ====================
+        // Éléments DOM
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quickActions = document.querySelectorAll('.quick-action');
+        const statusText = document.getElementById('status-text');
+        
+        // Éléments pour le dessin
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const colorPickers = document.querySelectorAll('.color-picker');
+        const drawingTools = document.querySelectorAll('[data-tool]');
+        const clearButton = document.getElementById('clear-canvas');
+        const saveButton = document.getElementById('save-canvas');
+        const lineWidthInput = document.getElementById('line-width');
+        const drawingStatus = document.getElementById('drawing-status');
+        
+        // Variables pour le dessin
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentTool = 'brush';
+        let currentColor = '#667eea';
+        let currentLineWidth = 3;
+        let startX = 0;
+        let startY = 0;
+        let savedImage = null;
+        
+        // Palette de couleurs prédefinies
+        const colorPalettes = {
+            'gradient': ['#667eea', '#764ba2', '#f093fb', '#f5576c'],
+            'pastel': ['#ffcce6', '#ccffcc', '#ccccff', '#ffffcc'],
+            'vibrant': ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0'],
+            'monochrome': ['#333333', '#666666', '#999999', '#CCCCCC']
+        };
+        
+        // Templates de design
+        const designTemplates = {
+            'logo': 'Suggestion: Créez un logo simple avec des formes géométriques',
+            'web': 'Mockup: Structure typique - header, hero section, features, footer',
+            'mobile': 'UI mobile: Barre de navigation, contenu scrollable, boutons actions'
+        };
+        
+        // ==================== FONCTIONS UTILITAIRES ====================
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        function addMessage(content, isUser = false) {
+            try {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+                
+                // Icône
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'message-icon';
+                iconDiv.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-palette"></i>';
+                
+                // Contenu
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                
+                if (typeof content === 'string' && content.includes('<')) {
+                    contentDiv.innerHTML = content;
+                } else {
+                    contentDiv.textContent = content;
+                }
+                
+                // Heure
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = getCurrentTime();
+                
+                messageDiv.appendChild(iconDiv);
+                messageDiv.appendChild(contentDiv);
+                messageDiv.appendChild(timeDiv);
+                
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            } catch (error) {
+                console.error("Erreur addMessage:", error);
+            }
+        }
+        
+        function showTypingIndicator() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+        
+        // ==================== FONCTIONS DESIGN ====================
+        function getDesignResponse(userMessage) {
+            const message = userMessage.toLowerCase().trim();
+            
+            // Salutations
+            if (message.includes('bonjour') || message.includes('salut') || message.includes('hello')) {
+                return `Bonjour ! Je suis votre assistant design. Je peux vous aider avec :<br>
+                • 🎨 Conseils de création<br>
+                • 🌈 Palettes de couleurs<br>
+                • 🔤 Typographies<br>
+                • 📐 Composition<br><br>
+                Que souhaitez-vous créer aujourd'hui ?`;
+            }
+            
+            // Palettes de couleurs
+            if (message.includes('couleur') || message.includes('palette') || message.includes('color')) {
+                let response = '<div class="ai-suggestions"><h4><i class="fas fa-palette"></i> Suggestions de palettes</h4>';
+                
+                for (const [name, colors] of Object.entries(colorPalettes)) {
+                    response += `<p><strong>${name}:</strong> `;
+                    colors.forEach(color => {
+                        response += `<span style="display:inline-block; width:20px; height:20px; background:${color}; margin:0 5px; border-radius:3px; border:1px solid #ccc;"></span>`;
+                    });
+                    response += '</p>';
+                }
+                
+                response += `<p><br><strong>Conseil:</strong> Utilisez un ratio 60-30-10 pour vos couleurs principales.</p></div>`;
+                return response;
+            }
+            
+            // Typographie
+            if (message.includes('typo') || message.includes('police') || message.includes('font')) {
+                return `<div class="ai-suggestions">
+                    <h4><i class="fas fa-font"></i> Conseils typographiques</h4>
+                    <p><strong>Combinaisons harmonieuses :</strong></p>
+                    <ul>
+                        <li><strong>Montserrat</strong> + <em>Open Sans</em> (moderne)</li>
+                        <li><strong>Playfair Display</strong> + <em>Lato</em> (élégant)</li>
+                        <li><strong>Roboto</strong> + <em>Roboto Condensed</em> (minimaliste)</li>
+                    </ul>
+                    <p><strong>Règles :</strong></p>
+                    <ul>
+                        <li>Max 2-3 polices par projet</li>
+                        <li>Contraste suffisant entre titres et corps</li>
+                        <li>Hauteur de ligne : 1.5 à 1.6 pour le texte</li>
+                    </ul>
+                </div>`;
+            }
+            
+            // Logo
+            if (message.includes('logo')) {
+                return `<div class="ai-suggestions">
+                    <h4><i class="fas fa-drafting-compass"></i> Création de logo</h4>
+                    <p><strong>Étapes recommandées :</strong></p>
+                    <ol>
+                        <li>Recherche et inspiration</li>
+                        <li>Sketch sur papier</li>
+                        <li>Vectorisation propre</li>
+                        <li>Tests en noir et blanc</li>
+                        <li>Adaptation aux différents formats</li>
+                    </ol>
+                    <p><strong>Astuces :</strong></p>
+                    <ul>
+                        <li>Simple et mémorable</li>
+                        <li>Évolutif et adaptable</li>
+                        <li>Pertinent pour le secteur</li>
+                    </ul>
+                    <p><button onclick="drawLogoExample()" style="margin-top:10px; padding:8px 15px; background:#667eea; color:white; border:none; border-radius:5px; cursor:pointer">
+                        <i class="fas fa-paint-brush"></i> Voir un exemple
+                    </button></p>
+                </div>`;
+            }
+            
+            // UI/UX
+            if (message.includes('ui') || message.includes('ux') || message.includes('interface')) {
+                return `<div class="ai-suggestions">
+                    <h4><i class="fas fa-mobile-alt"></i> Design UI/UX</h4>
+                    <p><strong>Principes fondamentaux :</strong></p>
+                    <ul>
+                        <li>Hiérarchie visuelle claire</li>
+                        <li>Consistance dans les éléments</li>
+                        <li>Feedback utilisateur immédiat</li>
+                        <li>Accessibilité (contraste, taille texte)</li>
+                        <li>Navigation intuitive</li>
+                    </ul>
+                    <p><strong>Outils recommandés :</strong></p>
+                    <ul>
+                        <li>Figma (collaboration)</li>
+                        <li>Adobe XD (prototypage)</li>
+                        <li>Sketch (macOS)</li>
+                    </ul>
+                </div>`;
+            }
+            
+            // Aide dessin
+            if (message.includes('aide dessin') || message.includes('comment dessiner')) {
+                return `<div class="ai-suggestions">
+                    <h4><i class="fas fa-paint-brush"></i> Conseils de dessin</h4>
+                    <p><strong>Pour commencer :</strong></p>
+                    <ol>
+                        <li>Commencez par des formes simples</li>
+                        <li>Utilisez des calques (virtuels ou réels)</li>
+                        <li>Étudiez les proportions</li>
+                        <li>Pratiquez régulièrement</li>
+                    </ol>
+                    <p><strong>Dans la zone de dessin :</strong></p>
+                    <ul>
+                        <li>Utilisez le pinceau pour le croquis</li>
+                        <li>Les formes géométriques pour la structure</li>
+                        <li>Le texte pour les annotations</li>
+                        <li>Changez l'épaisseur du trait selon les besoins</li>
+                    </ul>
+                    <div class="suggestion-grid">
+                        <div class="suggestion-item" onclick="drawBasicShapes()">Formes de base</div>
+                        <div class="suggestion-item" onclick="drawCompositionGrid()">Grille de composition</div>
+                        <div class="suggestion-item" onclick="drawColorWheel()">Cercle chromatique</div>
+                    </div>
+                </div>`;
+            }
+            
+            // Inspiration
+            if (message.includes('inspiration') || message.includes('idée')) {
+                return `<div class="ai-suggestions">
+                    <h4><i class="fas fa-lightbulb"></i> Sources d'inspiration</h4>
+                    <p><strong>Plateformes :</strong></p>
+                    <ul>
+                        <li>Dribbble (design UI)</li>
+                        <li>Behance (projets complets)</li>
+                        <li>Pinterest (moodboards)</li>
+                        <li>Awwwards (sites web)</li>
+                    </ul>
+                    <p><strong>Exercices créatifs :</strong></p>
+                    <ul>
+                        <li>Redesign d'une application existante</li>
+                        <li>Création d'un système de design</li>
+                        <li>Illustration quotidienne</li>
+                        <li>Animation micro-interactions</li>
+                    </ul>
+                </div>`;
+            }
+            
+            // Réponse par défaut
+            return `En tant qu'assistant designer, je peux vous aider avec :<br><br>
+            • <strong>Conseils créatifs</strong> - Demandez "aide dessin"<br>
+            • <strong>Palettes de couleurs</strong> - Demandez "palette couleurs"<br>
+            • <strong>Typographie</strong> - Demandez "typographie"<br>
+            • <strong>UI/UX</strong> - Demandez "design UI"<br>
+            • <strong>Logos</strong> - Demandez "idée de logo"<br><br>
+            Utilisez les boutons rapides ou décrivez votre besoin !`;
+        }
+        
+        // ==================== DESSIN ====================
+        function initCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.lineWidth = currentLineWidth;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            savedImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        }
+        
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+        
+        // Événements de dessin
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            const coords = getCanvasCoords(e);
+            [lastX, lastY] = [coords.x, coords.y];
+            [startX, startY] = [coords.x, coords.y];
+            
+            // Si outil texte, demander le texte
+            if (currentTool === 'text') {
+                const text = prompt('Entrez le texte à ajouter:', 'Design');
+                if (text) {
+                    ctx.fillStyle = currentColor;
+                    ctx.font = `${currentLineWidth * 5}px Arial`;
+                    ctx.fillText(text, coords.x, coords.y);
+                }
+                isDrawing = false;
+            }
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            
+            const coords = getCanvasCoords(e);
+            
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = currentLineWidth;
+            
+            if (currentTool === 'brush') {
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(coords.x, coords.y);
+                ctx.stroke();
+                [lastX, lastY] = [coords.x, coords.y];
+            }
+        });
+        
+        canvas.addEventListener('mouseup', (e) => {
+            if (!isDrawing) return;
+            
+            const coords = getCanvasCoords(e);
+            
+            if (currentTool === 'rectangle') {
+                ctx.strokeStyle = currentColor;
+                ctx.lineWidth = currentLineWidth;
+                ctx.strokeRect(startX, startY, coords.x - startX, coords.y - startY);
+            } else if (currentTool === 'circle') {
+                ctx.strokeStyle = currentColor;
+                ctx.lineWidth = currentLineWidth;
+                const radius = Math.sqrt(Math.pow(coords.x - startX, 2) + Math.pow(coords.y - startY, 2));
+                ctx.beginPath();
+                ctx.arc(startX, startY, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (currentTool === 'line') {
+                ctx.strokeStyle = currentColor;
+                ctx.lineWidth = currentLineWidth;
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(coords.x, coords.y);
+                ctx.stroke();
+            }
+            
+            isDrawing = false;
+            savedImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        });
+        
+        canvas.addEventListener('mouseout', () => {
+            isDrawing = false;
+        });
+        
+        // Fonctions de dessin assisté
+        function drawLogoExample() {
+            clearCanvas();
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // Dessiner un logo exemple
+            ctx.fillStyle = '#667eea';
+            ctx.beginPath();
+            ctx.arc(centerX - 60, centerY, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#764ba2';
+            ctx.beginPath();
+            ctx.arc(centerX + 60, centerY, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText('DESIGN', centerX, centerY + 100);
+            
+            addMessage("Exemple de logo créé ! Vous pouvez le modifier ou l'inspirer de ce modèle.", false);
+        }
+        
+        function drawBasicShapes() {
+            clearCanvas();
+            
+            // Carré
+            ctx.fillStyle = '#667eea';
+            ctx.fillRect(100, 100, 100, 100);
+            
+            // Cercle
+            ctx.fillStyle = '#f5576c';
+            ctx.beginPath();
+            ctx.arc(300, 150, 50, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Triangle
+            ctx.fillStyle = '#4CAF50';
+            ctx.beginPath();
+            ctx.moveTo(500, 50);
+            ctx.lineTo(450, 150);
+            ctx.lineTo(550, 150);
+            ctx.closePath();
+            ctx.fill();
+            
+            addMessage("Formes géométriques de base ajoutées. Utilisez-les comme éléments de construction.", false);
+        }
+        
+        function drawCompositionGrid() {
+            clearCanvas();
+            
+            ctx.strokeStyle = '#CCCCCC';
+            ctx.lineWidth = 1;
+            
+            // Lignes verticales
+            for (let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Lignes horizontales
+            for (let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Règle des tiers
+            ctx.strokeStyle = '#FF6B6B';
+            ctx.lineWidth = 2;
+            
+            const thirdX = canvas.width / 3;
+            const thirdY = canvas.height / 3;
+            
+            ctx.beginPath();
+            ctx.moveTo(thirdX, 0);
+            ctx.lineTo(thirdX, canvas.height);
+            ctx.moveTo(thirdX * 2, 0);
+            ctx.lineTo(thirdX * 2, canvas.height);
+            ctx.moveTo(0, thirdY);
+            ctx.lineTo(canvas.width, thirdY);
+            ctx.moveTo(0, thirdY * 2);
+            ctx.lineTo(canvas.width, thirdY * 2);
+            ctx.stroke();
+            
+            addMessage("Grille de composition ajoutée. Utile pour aligner vos éléments selon la règle des tiers.", false);
+        }
+        
+        function drawColorWheel() {
+            clearCanvas();
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 150;
+            
+            for (let i = 0; i < 360; i++) {
+                const angle = i * Math.PI / 180;
+                const hue = i;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + Math.PI / 180);
+                ctx.closePath();
+                
+                ctx.fillStyle = `hsl(${hue}, 100%, 50%)`;
+                ctx.fill();
+            }
+            
+            // Centre blanc
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 50, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('Cercle chromatique', centerX, centerY);
+            
+            addMessage("Cercle chromatique ajouté. Utilisez-le pour comprendre les relations entre les couleurs.", false);
+        }
+        
+        function clearCanvas() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // ==================== GESTION DES OUTILS ====================
+        // Outils de dessin
+        drawingTools.forEach(tool => {
+            tool.addEventListener('click', () => {
+                drawingTools.forEach(t => t.classList.remove('active'));
+                tool.classList.add('active');
+                currentTool = tool.getAttribute('data-tool');
+                
+                const toolNames = {
+                    'brush': 'Pinceau',
+                    'line': 'Ligne',
+                    'rectangle': 'Rectangle',
+                    'circle': 'Cercle',
+                    'text': 'Texte'
+                };
+                
+                drawingStatus.textContent = `Mode: ${toolNames[currentTool]} • Taille: ${currentLineWidth}px • Couleur: ${currentColor}`;
+            });
+        });
+        
+        // Couleurs
+        colorPickers.forEach(picker => {
+            picker.addEventListener('click', () => {
+                colorPickers.forEach(p => p.classList.remove('active'));
+                picker.classList.add('active');
+                currentColor = picker.getAttribute('data-color');
+                drawingStatus.textContent = `Mode: ${currentTool} • Taille: ${currentLineWidth}px • Couleur: ${currentColor}`;
+            });
+        });
+        
+        // Épaisseur du trait
+        lineWidthInput.addEventListener('change', () => {
+            currentLineWidth = parseInt(lineWidthInput.value) || 3;
+            drawingStatus.textContent = `Mode: ${currentTool} • Taille: ${currentLineWidth}px • Couleur: ${currentColor}`;
+        });
+        
+        // Effacer
+        clearButton.addEventListener('click', () => {
+            clearCanvas();
+            addMessage("La zone de dessin a été effacée. Prêt pour une nouvelle création !", false);
+        });
+        
+        // Sauvegarder
+        saveButton.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'design-' + new Date().getTime() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            addMessage("Votre création a été sauvegardée en PNG !", false);
+        });
+        
+        // ==================== GESTION DES MESSAGES ====================
+        async function processUserMessage() {
+            const message = userInput.value.trim();
+            
+            if (message === '') return;
+            
+            // Ajouter message utilisateur
+            addMessage(message, true);
+            userInput.value = '';
+            
+            // Réponse
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getDesignResponse(message);
+                addMessage(response);
+            }, 800 + Math.random() * 800);
+        }
+        
+        // ==================== ÉVÉNEMENTS ====================
+        sendButton.addEventListener('click', processUserMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processUserMessage();
+        });
+        
+        quickActions.forEach(action => {
+            action.addEventListener('click', () => {
+                userInput.value = action.getAttribute('data-question');
+                processUserMessage();
+            });
+        });
+        
+        // ==================== DÉMARRAGE ====================
+        window.onload = () => {
+            initCanvas();
+            statusText.textContent = "En ligne • IA Design active";
+            
+            // Ajouter un exemple initial
+            setTimeout(() => {
+                drawCompositionGrid();
+                addMessage("Une grille de composition a été ajoutée à votre zone de dessin pour vous aider à aligner vos éléments !", false);
+            }, 1000);
+        };
+        
+        // Redimensionnement
+        window.addEventListener('resize', initCanvas);
+    </script>
+</body>
+</html>

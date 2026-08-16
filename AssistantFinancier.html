@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Financier Intelligent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Cartes de Dashboard */
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .dashboard-card {
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+ .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .positive {
+            color: #27ae60;
+        }
+
+        .negative {
+            color: #e74c3c;
+        }
+
+        .neutral {
+            color: #3498db;
+        }
+
+        /* Chatbot */
+        .chatbot-container {
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chatbot-header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chatbot-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #2ecc71;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+            max-height: 450px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.5;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            word-wrap: break-word;
+        }
+
+        .bot .message-content {
+            background-color: white;
+            border-bottom-left-radius: 5px;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .user .message-content {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .user .message-time {
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background-color: white;
+            display: flex;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #user-input:focus {
+            border-color: #3498db;
+        }
+
+        #send-button {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-left: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .quick-actions {
+            display: flex;
+            padding: 15px 25px;
+            background-color: #f5f5f5;
+            overflow-x: auto;
+            gap: 10px;
+        }
+
+        .quick-action {
+            padding: 10px 18px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-action:hover {
+            background-color: #e3f2fd;
+            border-color: #3498db;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px 25px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #bbb;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingAnimation {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        /* Graphiques */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-top: 10px;
+        }
+
+        /* Indicateurs */
+        .indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            margin: 8px 0;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .indicator.up {
+            border-left-color: #27ae60;
+        }
+
+        .indicator.down {
+            border-left-color: #e74c3c;
+        }
+
+        .indicator-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Liste de transactions */
+        .transaction-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .transaction-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .transaction-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .transaction-date {
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .transaction-amount.positive {
+            color: #27ae60;
+        }
+
+        .transaction-amount.negative {
+            color: #e74c3c;
+        }
+
+        /* Badges */
+        .ai-badge {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .finance-badge {
+            background: linear-gradient(to right, #27ae60, #2ecc71);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            margin-left: 5px;
+        }
+
+        /* Templates financiers */
+        .finance-template {
+            background-color: #f8fbff;
+            border: 1px solid #d1e7ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+        }
+
+        .finance-template h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .finance-template ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+
+        .finance-template li {
+            margin-bottom: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .quick-actions {
+                overflow-x: auto;
+                padding: 12px;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Dashboard Financier -->
+        <div class="dashboard-container">
+            <!-- Carte 1: Aperçu Financier -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-chart-line"></i>
+                        Aperçu Financier
+                    </div>
+                    <div class="card-value positive" id="total-balance">€ 24,850.75</div>
+                </div>
+                <div class="indicators">
+                    <div class="indicator up">
+                        <span>Revenu Mensuel</span>
+                        <span class="indicator-value positive">€ 4,200</span>
+                    </div>
+                    <div class="indicator down">
+                        <span>Dépenses Mensuelles</span>
+                        <span class="indicator-value negative">€ 2,850</span>
+                    </div>
+                    <div class="indicator">
+                        <span>Économies Mensuelles</span>
+                        <span class="indicator-value neutral">€ 1,350</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 2: Graphique des Dépenses -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-pie-chart"></i>
+                        Répartition des Dépenses
+                    </div>
+                    <div style="font-size: 0.9rem; color: #666;">Mois en cours</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="expenses-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Carte 3: Dernières Transactions -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-history"></i>
+                        Dernières Transactions
+                    </div>
+                    <button id="add-transaction" style="background: #27ae60; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+                <div class="transaction-list" id="transaction-list">
+                    <!-- Les transactions seront ajoutées ici dynamiquement -->
+                </div>
+            </div>
+
+            <!-- Carte 4: Objectifs Financiers -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-bullseye"></i>
+                        Objectifs Financiers
+                    </div>
+                    <div style="font-size: 0.9rem; color: #666;">Progression</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="goals-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chatbot Financier -->
+        <div class="chatbot-container">
+            <div class="chatbot-header">
+                <div>
+                    <h1><i class="fas fa-robot"></i> Assistant Financier Intelligent</h1>
+                    <div class="chatbot-status">
+                        <div class="status-indicator"></div>
+                        <span id="status-text">En ligne • Analyse en temps réel</span>
+                    </div>
+                </div>
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i> Retour aux agents
+            </button>
+                <div>
+                    <i class="fas fa-chart-bar" style="font-size: 2rem;"></i>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action" data-question="Analyse mes dépenses">
+                    <i class="fas fa-chart-pie"></i> Analyse dépenses
+                </div>
+                <div class="quick-action" data-question="Conseils économies">
+                    <i class="fas fa-piggy-bank"></i> Conseils économies
+                </div>
+                <div class="quick-action" data-question="Budget mensuel">
+                    <i class="fas fa-file-invoice-dollar"></i> Modèle budget
+                </div>
+                <div class="quick-action" data-question="Investissement">
+                    <i class="fas fa-chart-line"></i> Conseils investissement
+                </div>
+                <div class="quick-action" data-question="Calcul prêt">
+                    <i class="fas fa-calculator"></i> Calculateur prêt
+                </div>
+                <div class="quick-action" data-question="Actualités bourse">
+                    <i class="fas fa-newspaper"></i> Actualités financières
+                </div>
+                <div class="quick-action" data-question="Prévisions">
+                    <i class="fas fa-crystal-ball"></i> Prévisions financières
+                </div>
+                <div class="quick-action" data-question="Audit financier">
+                    <i class="fas fa-search-dollar"></i> Audit financier
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-content">
+                        <strong>Bonjour ! Je suis votre Assistant Financier Intelligent <span class="ai-badge">ANALYSE EN TEMPS RÉEL</span></strong><br><br>
+                        Je peux vous aider avec :<br>
+                        • 📊 <strong>Analyse de vos finances</strong> et dépenses<br>
+                        • 💰 <strong>Conseils d'économie</strong> et optimisation budgétaire<br>
+                        • 📈 <strong>Recommandations d'investissement</strong><br>
+                        • 🏦 <strong>Simulations de prêt</strong> et crédit<br>
+                        • 📰 <strong>Actualités financières</strong> en direct<br>
+                        • 🎯 <strong>Fixation d'objectifs</strong> financiers<br><br>
+                        Comment puis-je vous aider aujourd'hui ?
+                    </div>
+                    <div class="message-time" id="initial-time"></div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="chat-input-container">
+                <input type="text" id="user-input" placeholder="Posez votre question financière ou demandez une analyse..." autocomplete="off">
+                <button id="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DONNÉES FINANCIÈRES ====================
+        const financialData = {
+            balance: 24850.75,
+            monthlyIncome: 4200,
+            monthlyExpenses: 2850,
+            savingsRate: 32.1,
+            expensesByCategory: {
+                "Logement": 850,
+                "Alimentation": 420,
+                "Transport": 320,
+                "Loisirs": 380,
+                "Santé": 180,
+                "Éducation": 200,
+                "Autres": 500
+            },
+            transactions: [
+                { id: 1, description: "Salaire Mars", amount: 4200, date: "15/03/2024", type: "income", category: "Revenu" },
+                { id: 2, description: "Loyer", amount: -850, date: "05/03/2024", type: "expense", category: "Logement" },
+                { id: 3, description: "Courses supermarché", amount: -320, date: "10/03/2024", type: "expense", category: "Alimentation" },
+                { id: 4, description: "Essence", amount: -120, date: "12/03/2024", type: "expense", category: "Transport" },
+                { id: 5, description: "Restaurant", amount: -85, date: "18/03/2024", type: "expense", category: "Loisirs" },
+                { id: 6, description: "Abonnement fitness", amount: -45, date: "01/03/2024", type: "expense", category: "Santé" }
+            ],
+            financialGoals: [
+                { name: "Fonds d'urgence", target: 10000, current: 6500, deadline: "12/2024" },
+                { name: "Achat voiture", target: 15000, current: 8200, deadline: "06/2025" },
+                { name: "Voyage Japon", target: 5000, current: 2100, deadline: "09/2024" }
+            ],
+            investmentAdvice: [
+                { type: "ETF", name: "ETF Monde", risk: "Moyen", return: "7-9%", minAmount: 500 },
+                { type: "Actions", name: "Tech US", risk: "Élevé", return: "10-15%", minAmount: 1000 },
+                { type: "Obligations", name: "État Euro", risk: "Faible", return: "3-4%", minAmount: 1000 }
+            ]
+        };
+
+        // ==================== INITIALISATION ====================
+        // Éléments DOM
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quickActions = document.querySelectorAll('.quick-action');
+        const statusText = document.getElementById('status-text');
+        const transactionList = document.getElementById('transaction-list');
+        
+        // Variables pour le chatbot
+        let conversationContext = {
+            userName: '',
+            financialGoal: '',
+            riskTolerance: '',
+            lastTopic: 'accueil'
+        };
+
+        // ==================== FONCTIONS UTILITAIRES ====================
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount);
+        }
+
+        function addMessage(content, isUser = false, isSystem = false) {
+            const messageDiv = document.createElement('div');
+            
+            if (isSystem) {
+                messageDiv.className = 'system-message';
+                messageDiv.innerHTML = `<i class="fas fa-info-circle"></i> ${content}`;
+                chatMessages.appendChild(messageDiv);
+            } else {
+                messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+                
+                // Contenu
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                
+                if (!isUser && typeof content === 'string' && content.includes('<')) {
+                    contentDiv.innerHTML = content;
+                } else {
+                    contentDiv.textContent = content;
+                }
+                
+                // Heure
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = getCurrentTime();
+                
+                messageDiv.appendChild(contentDiv);
+                messageDiv.appendChild(timeDiv);
+                
+                chatMessages.appendChild(messageDiv);
+            }
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+
+        // ==================== GRAPHIQUES ====================
+        function initializeCharts() {
+            // Graphique des dépenses
+            const expensesCtx = document.getElementById('expenses-chart').getContext('2d');
+            const expensesChart = new Chart(expensesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(financialData.expensesByCategory),
+                    datasets: [{
+                        data: Object.values(financialData.expensesByCategory),
+                        backgroundColor: [
+                            '#3498db', '#2ecc71', '#e74c3c', '#f39c12', 
+                            '#9b59b6', '#1abc9c', '#34495e'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+
+            // Graphique des objectifs
+            const goalsCtx = document.getElementById('goals-chart').getContext('2d');
+            const goalsData = financialData.financialGoals.map(goal => 
+                Math.min(100, (goal.current / goal.target) * 100)
+            );
+            
+            const goalsChart = new Chart(goalsCtx, {
+                type: 'bar',
+                data: {
+                    labels: financialData.financialGoals.map(g => g.name),
+                    datasets: [{
+                        label: 'Progression (%)',
+                        data: goalsData,
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.7)',
+                            'rgba(46, 204, 113, 0.7)',
+                            'rgba(241, 196, 15, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgb(52, 152, 219)',
+                            'rgb(46, 204, 113)',
+                            'rgb(241, 196, 15)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== TRANSACTIONS ====================
+        function renderTransactions() {
+            transactionList.innerHTML = '';
+            
+            financialData.transactions.forEach(transaction => {
+                const transactionDiv = document.createElement('div');
+                transactionDiv.className = 'transaction-item';
+                
+                const amountClass = transaction.amount >= 0 ? 'positive' : 'negative';
+                const amountSign = transaction.amount >= 0 ? '+' : '';
+                
+                transactionDiv.innerHTML = `
+                    <div class="transaction-info">
+                        <h4>${transaction.description}</h4>
+                        <div class="transaction-date">${transaction.date} • ${transaction.category}</div>
+                    </div>
+                    <div class="transaction-amount ${amountClass}">
+                        ${amountSign}${formatCurrency(transaction.amount)}
+                    </div>
+                `;
+                
+                transactionList.appendChild(transactionDiv);
+            });
+        }
+
+        // ==================== RÉPONSES FINANCIÈRES ====================
+        async function getFinancialResponse(userMessage) {
+            const message = userMessage.toLowerCase().trim();
+            
+            // Analyse des dépenses
+            if (message.includes('analyse') || message.includes('dépense')) {
+                return generateExpenseAnalysis();
+            }
+            
+            // Conseils d'économie
+            if (message.includes('économie') || message.includes('économiser')) {
+                return generateSavingsAdvice();
+            }
+            
+            // Budget
+            if (message.includes('budget') || message.includes('mensuel')) {
+                return generateBudgetTemplate();
+            }
+            
+            // Investissement
+            if (message.includes('investissement') || message.includes('investir')) {
+                return generateInvestmentAdvice();
+            }
+            
+            // Calcul de prêt
+            if (message.includes('prêt') || message.includes('calcul') || message.includes('crédit')) {
+                return generateLoanCalculator();
+            }
+            
+            // Actualités
+            if (message.includes('actualité') || message.includes('bourse') || message.includes('news')) {
+                return await fetchFinancialNews();
+            }
+            
+            // Prévisions
+            if (message.includes('prévision') || message.includes('futur')) {
+                return generateForecast();
+            }
+            
+            // Audit
+            if (message.includes('audit') || message.includes('santé')) {
+                return generateFinancialHealthCheck();
+            }
+            
+            // Salutations
+            if (message.includes('bonjour') || message.includes('salut')) {
+                return `Bonjour ! Je suis votre assistant financier personnel.<br><br>
+                Votre situation actuelle :<br>
+                • 💰 <strong>Solde total :</strong> ${formatCurrency(financialData.balance)}<br>
+                • 📈 <strong>Taux d'épargne :</strong> ${financialData.savingsRate}%<br>
+                • 🎯 <strong>Objectifs :</strong> ${financialData.financialGoals.length} actifs<br><br>
+                Comment puis-je vous aider ?`;
+            }
+            
+            // Capacités
+            if (message.includes('que sais-tu faire') || message.includes('aide')) {
+                return `<strong>Mes spécialités financières :</strong><br><br>
+                • 📊 Analyse détaillée de vos dépenses<br>
+                • 💰 Conseils d'économie personnalisés<br>
+                • 📈 Recommandations d'investissement<br>
+                • 🏦 Simulations de prêt et crédit<br>
+                • 📰 Actualités financières en direct<br>
+                • 🎯 Suivi d'objectifs financiers<br>
+                • 🔍 Audit de santé financière<br><br>
+                Essayez : "Analyse mes dépenses" ou "Conseils investissement"`;
+            }
+            
+            // Réponse par défaut
+            return `Je suis votre assistant financier. Je peux analyser vos dépenses, donner des conseils d'économie, 
+            recommander des investissements, ou vous aider avec des simulations financières. 
+            Que souhaitez-vous savoir ?`;
+        }
+
+        function generateExpenseAnalysis() {
+            const largestCategory = Object.entries(financialData.expensesByCategory)
+                .reduce((a, b) => a[1] > b[1] ? a : b);
+            
+            const totalExpenses = Object.values(financialData.expensesByCategory)
+                .reduce((a, b) => a + b, 0);
+            
+            return `<div class="finance-template">
+                <h4><i class="fas fa-chart-pie"></i> Analyse de vos Dépenses</h4>
+                <p><strong>Total dépenses mensuelles :</strong> ${formatCurrency(totalExpenses)}</p>
+                <p><strong>Catégorie la plus importante :</strong> ${largestCategory[0]} (${formatCurrency(largestCategory[1])})</p>
+                <p><strong>Taux d'épargne :</strong> ${financialData.savingsRate}%</p>
+                
+                <h5 style="margin-top: 15px;">Recommandations :</h5>
+                <ul>
+                    <li>Réduire les dépenses ${largestCategory[0]} de 10% pourrait vous faire économiser ${formatCurrency(largestCategory[1] * 0.1)}/mois</li>
+                    <li>Votre taux d'épargne est ${financialData.savingsRate > 20 ? 'bon' : 'à améliorer'}</li>
+                    <li>Envisagez de suivre vos dépenses quotidiennes</li>
+                </ul>
+            </div>`;
+        }
+
+        function generateSavingsAdvice() {
+            const potentialSavings = financialData.monthlyExpenses * 0.15;
+            
+            return `<div class="finance-template">
+                <h4><i class="fas fa-piggy-bank"></i> Conseils d'Économie</h4>
+                <p>Avec vos dépenses actuelles de ${formatCurrency(financialData.monthlyExpenses)}/mois :</p>
+                
+                <h5>Stratégies d'économie :</h5>
+                <ul>
+                    <li><strong>Négocier les abonnements :</strong> Économie potentielle : ${formatCurrency(45)}/mois</li>
+                    <li><strong>Réduire les dépenses alimentaires :</strong> Planifier les repas peut économiser ${formatCurrency(120)}/mois</li>
+                    <li><strong>Optimiser l'énergie :</strong> Jusqu'à ${formatCurrency(60)}/mois d'économie</li>
+                    <li><strong>Réduire les frais bancaires :</strong> ${formatCurrency(25)}/mois en moyenne</li>
+                </ul>
+                
+                <p><strong>Économie mensuelle potentielle :</strong> ${formatCurrency(potentialSavings)}</p>
+                <p><strong>Économie annuelle :</strong> ${formatCurrency(potentialSavings * 12)}</p>
+            </div>`;
+        }
+
+        function generateBudgetTemplate() {
+            return `<div class="finance-template">
+                <h4><i class="fas fa-file-invoice-dollar"></i> Modèle de Budget 50/30/20</h4>
+                <p><strong>Règle du 50/30/20 :</strong></p>
+                <ul>
+                    <li><strong>50% pour les besoins :</strong> Logement, nourriture, transport, soins</li>
+                    <li><strong>30% pour les envies :</strong> Loisirs, restaurants, shopping</li>
+                    <li><strong>20% pour l'épargne :</strong> Épargne, investissements, dettes</li>
+                </ul>
+                
+                <h5>Votre budget idéal (sur ${formatCurrency(financialData.monthlyIncome)} de revenu) :</h5>
+                <ul>
+                    <li><strong>Besoins (50%) :</strong> ${formatCurrency(financialData.monthlyIncome * 0.5)}</li>
+                    <li><strong>Envies (30%) :</strong> ${formatCurrency(financialData.monthlyIncome * 0.3)}</li>
+                    <li><strong>Épargne (20%) :</strong> ${formatCurrency(financialData.monthlyIncome * 0.2)}</li>
+                </ul>
+                
+                <h5>Votre situation actuelle :</h5>
+                <p><strong>Épargne réelle :</strong> ${formatCurrency(financialData.monthlyIncome - financialData.monthlyExpenses)} (${financialData.savingsRate}%)</p>
+                <p><strong>Recommandation :</strong> ${financialData.savingsRate < 20 ? 'Augmenter votre taux d\'épargne' : 'Excellent ! Continuez ainsi'}</p>
+            </div>`;
+        }
+
+        function generateInvestmentAdvice() {
+            let adviceHTML = `<div class="finance-template">
+                <h4><i class="fas fa-chart-line"></i> Conseils d'Investissement</h4>
+                <p>Basé sur votre profil et vos objectifs :</p>`;
+            
+            financialData.investmentAdvice.forEach(investment => {
+                adviceHTML += `
+                <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin: 10px 0; border-left: 3px solid #3498db;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong>${investment.name}</strong>
+                        <span style="background: ${investment.risk === 'Élevé' ? '#f8d7da' : investment.risk === 'Moyen' ? '#fff3cd' : '#d1ecf1'}; 
+                                     color: ${investment.risk === 'Élevé' ? '#721c24' : investment.risk === 'Moyen' ? '#856404' : '#0c5460'}; 
+                                     padding: 3px 10px; border-radius: 12px; font-size: 0.8rem;">
+                            ${investment.risk}
+                        </span>
+                    </div>
+                    <p style="margin: 5px 0;">Rendement attendu : ${investment.return}</p>
+                    <p style="margin: 5px 0; font-size: 0.9rem;">Minimum recommandé : ${formatCurrency(investment.minAmount)}</p>
+                </div>`;
+            });
+            
+            adviceHTML += `
+                <h5 style="margin-top: 15px;">Stratégie recommandée :</h5>
+                <ul>
+                    <li>Commencer avec un ETF Monde pour la diversification</li>
+                    <li>Allouer 70% en ETF, 20% en actions, 10% en obligations</li>
+                    <li>Investir régulièrement (coût moyen)</li>
+                    <li>Rééquilibrer le portefeuille annuellement</li>
+                </ul>
+            </div>`;
+            
+            return adviceHTML;
+        }
+
+ 
+
+        async function fetchFinancialNews() {
+            // Simulation d'actualités financières
+            const news = [
+                {
+                    title: "Marchés : rebond des actions tech",
+                    summary: "Le Nasdaq a progressé de 2.3% cette semaine porté par les résultats solides des géants de la tech.",
+                    source: "Les Échos",
+                    time: "Il y a 2 heures"
+                },
+                {
+                    title: "Banque centrale européenne : taux maintenus",
+                    summary: "La BCE a décidé de maintenir ses taux d'intérêt directeurs à 4.5% malgré la baisse de l'inflation.",
+                    source: "Reuters",
+                    time: "Il y a 5 heures"
+                },
+                {
+                    title: "Cryptomonnaies : Bitcoin franchit 70 000$",
+                    summary: "Le Bitcoin a atteint un nouveau record historique, porté par l'approbation des ETF aux États-Unis.",
+                    source: "CoinDesk",
+                    time: "Il y a 1 jour"
+                }
+            ];
+            
+            let newsHTML = `<div class="finance-template">
+                <h4><i class="fas fa-newspaper"></i> Actualités Financières</h4>
+                <p><small><i class="fas fa-clock"></i> Dernières mises à jour</small></p>`;
+            
+            news.forEach(item => {
+                newsHTML += `
+                <div style="border-left: 3px solid #3498db; padding: 12px; margin: 15px 0; background: #f8f9fa;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <strong style="flex-grow: 1;">${item.title}</strong>
+                        <span style="background: #e3f2fd; color: #3498db; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">${item.source}</span>
+                    </div>
+                    <p style="margin: 8px 0; color: #555;">${item.summary}</p>
+                    <small style="color: #888;"><i class="far fa-clock"></i> ${item.time}</small>
+                </div>`;
+            });
+            
+            newsHTML += `</div>`;
+            
+            return newsHTML;
+        }
+
+        function generateForecast() {
+            const projectedSavings = (financialData.monthlyIncome - financialData.monthlyExpenses) * 12;
+            const projectedBalance = financialData.balance + (projectedSavings * 3);
+            
+            return `<div class="finance-template">
+                <h4><i class="fas fa-crystal-ball"></i> Prévisions Financières</h4>
+                
+                <h5>Projections sur 3 ans :</h5>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0;">
+                    <div style="background: #e8f4fd; padding: 15px; border-radius: 8px;">
+                        <strong>Épargne annuelle</strong>
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #3498db;">${formatCurrency(projectedSavings)}</div>
+                        <small>Basé sur vos habitudes actuelles</small>
+                    </div>
+                    <div style="background: #e8f6f3; padding: 15px; border-radius: 8px;">
+                        <strong>Solde dans 3 ans</strong>
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #27ae60;">${formatCurrency(projectedBalance)}</div>
+                        <small>Sans investissement</small>
+                    </div>
+                </div>
+                
+                <h5>Avec investissement (7% annuel) :</h5>
+                <ul>
+                    <li>1 an : ${formatCurrency(financialData.balance + projectedSavings * 1.07)}</li>
+                    <li>3 ans : ${formatCurrency(financialData.balance + (projectedSavings * 3) * 1.225)}</li>
+                    <li>5 ans : ${formatCurrency(financialData.balance + (projectedSavings * 5) * 1.403)}</li>
+                </ul>
+                
+                <p><strong>Recommandation :</strong> L'investissement pourrait augmenter votre patrimoine de 40% en 5 ans.</p>
+            </div>`;
+        }
+
+        function generateFinancialHealthCheck() {
+            const score = calculateFinancialHealthScore();
+            
+            return `<div class="finance-template">
+                <h4><i class="fas fa-search-dollar"></i> Audit de Santé Financière</h4>
+                
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="font-size: 3rem; font-weight: bold; color: ${score >= 80 ? '#27ae60' : score >= 60 ? '#f39c12' : '#e74c3c'};">${score}/100</div>
+                    <p>Score de santé financière</p>
+                </div>
+                
+                <h5>Points forts :</h5>
+                <ul>
+                    <li>Revenu stable et régulier</li>
+                    <li>Suivi des dépenses actif</li>
+                    <li>Objectifs financiers définis</li>
+                </ul>
+                
+                <h5>Points à améliorer :</h5>
+                <ul>
+                    <li>${financialData.savingsRate < 20 ? 'Augmenter le taux d\'épargne' : 'Excellent taux d\'épargne'}</li>
+                    <li>Diversifier les investissements</li>
+                    <li>Créer un fonds d'urgence plus important</li>
+                </ul>
+                
+                <h5>Actions recommandées :</h5>
+                <ol>
+                    <li>Atteindre 3-6 mois de dépenses en fonds d'urgence</li>
+                    <li>Commencer à investir régulièrement</li>
+                    <li>Réviser les assurances pour optimisation</li>
+                </ol>
+            </div>`;
+        }
+
+        function calculateFinancialHealthScore() {
+            let score = 70;
+            
+            // Basé sur le taux d'épargne
+            if (financialData.savingsRate >= 20) score += 15;
+            else if (financialData.savingsRate >= 10) score += 5;
+            else score -= 10;
+            
+            // Basé sur le nombre d'objectifs
+            if (financialData.financialGoals.length >= 3) score += 10;
+            
+            // Basé sur la diversification des dépenses
+            const expenseCategories = Object.keys(financialData.expensesByCategory).length;
+            if (expenseCategories >= 5) score += 5;
+            
+            return Math.min(100, score);
+        }
+
+        // ==================== GESTION DES MESSAGES ====================
+        async function processUserMessage() {
+            const message = userInput.value.trim();
+            
+            if (message === '') return;
+            
+            // Ajouter message utilisateur
+            addMessage(message, true);
+            userInput.value = '';
+            
+            // Réponse
+            showTypingIndicator();
+            
+            setTimeout(async () => {
+                hideTypingIndicator();
+                
+                try {
+                    const response = await getFinancialResponse(message);
+                    addMessage(response);
+                } catch (error) {
+                    console.error("Erreur réponse:", error);
+                    addMessage("Je rencontre des difficultés. Veuillez réessayer.");
+                }
+                
+            }, 800 + Math.random() * 800);
+        }
+
+        // ==================== ÉVÉNEMENTS ====================
+        sendButton.addEventListener('click', processUserMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processUserMessage();
+        });
+        
+        quickActions.forEach(action => {
+            action.addEventListener('click', () => {
+                userInput.value = action.getAttribute('data-question');
+                processUserMessage();
+            });
+        });
+
+        // Ajout de transaction
+        document.getElementById('add-transaction').addEventListener('click', () => {
+            const description = prompt("Description de la transaction:");
+            if (!description) return;
+            
+            const amount = parseFloat(prompt("Montant (positif pour revenu, négatif pour dépense):"));
+            if (isNaN(amount)) return;
+            
+            const category = prompt("Catégorie (Logement, Alimentation, Transport, etc.):") || "Autres";
+            
+            const newTransaction = {
+                id: financialData.transactions.length + 1,
+                description: description,
+                amount: amount,
+                date: new Date().toLocaleDateString('fr-FR'),
+                type: amount >= 0 ? 'income' : 'expense',
+                category: category
+            };
+            
+            financialData.transactions.unshift(newTransaction);
+            financialData.balance += amount;
+            
+            if (amount < 0) {
+                const categoryKey = Object.keys(financialData.expensesByCategory).includes(category) 
+                    ? category 
+                    : "Autres";
+                financialData.expensesByCategory[categoryKey] = 
+                    (financialData.expensesByCategory[categoryKey] || 0) + Math.abs(amount);
+                financialData.monthlyExpenses += Math.abs(amount);
+            } else {
+                financialData.monthlyIncome += amount;
+            }
+            
+            // Recalculer le taux d'épargne
+            financialData.savingsRate = ((financialData.monthlyIncome - financialData.monthlyExpenses) / financialData.monthlyIncome * 100).toFixed(1);
+            
+            // Mettre à jour l'affichage
+            document.getElementById('total-balance').textContent = formatCurrency(financialData.balance);
+            renderTransactions();
+            initializeCharts();
+            
+            addMessage(`Transaction ajoutée : ${description} (${formatCurrency(amount)})`, false);
+        });
+
+        // ==================== DÉMARRAGE ====================
+        window.onload = () => {
+            // Initialiser l'heure
+            document.getElementById('initial-time').textContent = getCurrentTime();
+            
+            // Initialiser les graphiques
+            initializeCharts();
+            
+            // Afficher les transactions
+            renderTransactions();
+            
+            // Mettre à jour le statut
+            statusText.textContent = "En ligne • Prêt à analyser vos finances";
+            
+            // Message de bienvenue
+            setTimeout(() => {
+                addMessage("Assistant financier prêt ! Essayez 'Analyse mes dépenses' ou 'Conseils investissement'.", false);
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
